@@ -1,18 +1,24 @@
-import PdfComp from "../PdfComp"
+import { memo, useEffect, useMemo } from 'react';
+import PdfComp from '../PdfComp';
+import type { WikiFlowNodeData } from '../../types/flow';
 
-export const UploadNode = ({data} : {data : any}) => {
+export const UploadNode = memo(({ data }: { data: WikiFlowNodeData }) => {
+  const pdf = data?.pdf;
 
-    const pdf = data?.pdf
+  const url = useMemo(() => {
+    if (!pdf) return null;
+    return URL.createObjectURL(pdf);
+  }, [pdf]);
 
-    if(!pdf) return 
+  useEffect(() => {
+    return () => {
+      if (url) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [url]);
 
-    const url = URL.createObjectURL(pdf)
+  if (!url) return null;
 
-    return(
-      <>
-      
-      <PdfComp pdf={url}/>
-      </>
-        
-    )
-}
+  return <PdfComp pdf={url} />;
+});

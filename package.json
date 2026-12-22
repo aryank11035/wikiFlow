@@ -5,28 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently \"vite\" \"npm run dev --prefix server\"",
+    "start": "concurrently \"vite\" \"npm run start --prefix server\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^7.3.6",
-    "@reduxjs/toolkit": "^2.11.0",
     "@tailwindcss/vite": "^4.1.17",
     "@xyflow/react": "^12.10.0",
-    "axios": "^1.13.2",
     "framer-motion": "^12.23.25",
     "lucide-react": "^0.555.0",
     "pdfjs-dist": "^5.4.449",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-fitty": "^1.0.1",
     "react-icons": "^5.5.0",
-    "react-redux": "^9.2.0",
-    "react-router-dom": "^7.9.6",
-    "reactflow": "^11.11.4",
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {

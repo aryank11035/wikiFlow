@@ -1,16 +1,25 @@
-export const IFrameNode = ({linkpage = 'mainpage', nodeId = 'mainPageNode', mainpage} : {linkpage : string, nodeId?: string , mainpage : boolean , title ?: string} ) => {
-    
-    const seperator = linkpage.includes('?') ? '&': '?'
+import { API_BASE_URL } from '../../config';
 
-    return (
-        <>
-           
-            <iframe
-                id='the-iframe'
-                src={`http://localhost:3001/${linkpage}${seperator}nodeId=${nodeId || 'mainPageNode'}`}
-                className={`${mainpage ? 'w-full h-full rounded-xs' : 'w-160 h-180 rounded-xs'}`}
-            />
-        
-        </>
-    )
+interface IFrameNodeProps {
+  linkpage?: string;
+  nodeId?: string;
+  mainpage: boolean;
+  title?: string;
 }
+
+export const IFrameNode = ({
+  linkpage = 'mainpage',
+  nodeId = 'mainPageNode',
+  mainpage,
+  title,
+}: IFrameNodeProps) => {
+  const separator = linkpage.includes('?') ? '&' : '?';
+
+  return (
+    <iframe
+      title={title || (mainpage ? 'Wikipedia Main Page' : 'Wikipedia Page')}
+      src={`${API_BASE_URL}/${linkpage}${separator}nodeId=${encodeURIComponent(nodeId)}`}
+      className={mainpage ? 'w-full h-full rounded-xs' : 'w-160 h-180 rounded-xs'}
+    />
+  );
+};

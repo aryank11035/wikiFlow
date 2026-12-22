@@ -1,38 +1,38 @@
-import { useState } from "react"
-import { TitleNodeHandles } from "./TitlePageNode"
-import { X } from "lucide-react"
-import { useDeleteNode } from "../../helpers/delete-node"
+import { memo, useState } from 'react';
+import { X } from 'lucide-react';
+import { NodeHandles } from './NodeHandles';
+import { useDeleteNode } from '../../helpers/delete-node';
+import type { WikiFlowNodeData } from '../../types/flow';
 
-export const ImagePageNode = ({id , data } : {id : string , data :any}) => {
+export const ImagePageNode = memo(
+  ({ id, data }: { id: string; data: WikiFlowNodeData }) => {
+    const [hover, setHover] = useState(false);
+    const src = data?.data;
+    const deleteNode = useDeleteNode();
 
-    const src = data?.data
-  
-    const deleteNode = useDeleteNode()
-
-    if(!src) return
-
-    const [ hover ,onHover] = useState<boolean>(false)
+    if (!src) return null;
 
     return (
-        <div className="realtive border border-neutral-100/10 rounded-sm" 
-            onMouseEnter={() => onHover(true)}
-            onMouseLeave={() => onHover(false)}
-        >
-            {
-                hover && (
-                    <button onClick={() => deleteNode(id)} className="absolute top-1 right-1 text-white p-1  hover:text-neutral-900 hover:bg-white duration-300  cursor-pointer size-20 bg-neutral-500/50 w-fit h-fit rounded-2xl">
-                        <X size={20} />
-                    </button>
-                )
-            }
+      <div
+        className="relative border border-neutral-100/10 rounded-sm shadow-xl"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+      >
+        {hover && (
+          <button
+            type="button"
+            aria-label="Delete image"
+            onClick={() => deleteNode(id)}
+            className="absolute top-1 right-1 text-white p-1 hover:text-neutral-900 hover:bg-white duration-300 cursor-pointer bg-neutral-500/50 w-fit h-fit rounded-2xl"
+          >
+            <X size={20} />
+          </button>
+        )}
 
-            <img
-                id='the-iframe'
-                src={src}   
-                className="rounded-sm "
-            />
+        <img src={src} alt={data?.label || 'Wikipedia image'} className="rounded-sm" />
 
-            <TitleNodeHandles hover={hover} onHover={onHover}/>
-        </div>
-    )
-}
+        <NodeHandles hover={hover} />
+      </div>
+    );
+  }
+);

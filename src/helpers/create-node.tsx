@@ -1,27 +1,41 @@
-import { useReactFlow } from "@xyflow/react";
+import { useCallback } from 'react';
+import { useReactFlow } from '@xyflow/react';
+import type { CreateNodeOptions, WikiFlowNode } from '../types/flow';
 
-
-export const useNodeAction =  () => {
-    const { setNodes } = useReactFlow();
-
-    const createNewNode = (newNodeId : string , newPosition : { x : number , y : number } , label : string , nodeType : string , title ?: string , style ?: {width : number , height : number} ,  pdf ?: any ) => {
-       
-        const newNode = {
-            id: newNodeId,
-            position: {
-                x : newPosition.x ,
-                y : newPosition.y 
-            },
-            ...(style && { style }),
-            data: { 
-                label: label,
-                data : title || '',
-                ...(pdf && { pdf }) 
-            },
-            type: nodeType
-        }
-        setNodes(nodes => [...nodes, newNode]);
-    }
-
-    return { createNewNode }
+export function createNodeId(prefix: string): string {
+  return `${prefix}-${Date.now()}`;
 }
+
+export const useNodeAction = () => {
+  const { setNodes } = useReactFlow();
+
+  const createNewNode = useCallback(
+    ({
+      id,
+      position,
+      label,
+      type,
+      title,
+      style,
+      pdf,
+      extraData,
+    }: CreateNodeOptions) => {
+      const newNode: WikiFlowNode = {
+        id,
+        position: { x: position.x, y: position.y },
+        ...(style && { style }),
+        data: {
+          label,
+          data: title ?? '',
+          ...(pdf && { pdf }),
+          ...(extraData || {}),
+        },
+        type,
+      };
+      setNodes((nodes) => [...nodes, newNode]);
+    },
+    [setNodes]
+  );
+
+  return { createNewNode };
+};

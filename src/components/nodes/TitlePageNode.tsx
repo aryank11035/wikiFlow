@@ -1,119 +1,32 @@
-import { useState } from "react";
-import { CloseBar } from "../Closebar"
-import { IFrameNode } from "./IFrameNode"
-import { Handle, Position } from "@xyflow/react";
-import { handleStyle } from "./MainPageNode";
+import { memo, useState } from 'react';
+import { CloseBar } from '../Closebar';
+import { IFrameNode } from './IFrameNode';
+import { NodeHandles } from './NodeHandles';
+import type { WikiFlowNodeData } from '../../types/flow';
 
-export const TitlePageNode = ({id , data} : {id : string ,data : any}) => {
-
-    const title = data?.data
+export const TitlePageNode = memo(
+  ({ id, data }: { id: string; data: WikiFlowNodeData }) => {
+    const [hover, setHover] = useState(false);
+    const title = data?.data;
     if (!title) return null;
 
-    const [hover , onHover] = useState<boolean>(false)
-
-    return(
-        <>
-     
-            <div className="w-fit h-fit shadow-2xl relative" 
-                 onMouseEnter={() => onHover(true) }
-                 onMouseLeave={() => onHover(false) }>
-                <CloseBar id={id}/>
-                <div className="relative w-fit h-fit bg-neutral-100/30 backdrop-blur-2xl  border-b border-l border-r border-neutral-300 rounded-b-xs p-4 inset-shadow-sm  inset-shadow-neutral-300/80 ">
-                
-                    <IFrameNode linkpage={`title?title=${encodeURIComponent(title)}`} nodeId={id} mainpage={false} title={title}/>
-                </div>
-            <TitleNodeHandles hover={hover} onHover={onHover}/>    
-            </div>
-        </>
-    )
-}
-
-
-export const TitleNodeHandles = ({hover } : {hover : boolean , onHover : React.Dispatch<React.SetStateAction<boolean>>} )  => {
-
-
     return (
-        <>
-
-            <Handle 
-            type='target'
-            position={Position.Top}
-            id='top-target'
-            style={{
-                ...handleStyle,
-                top : 5 ,
-                opacity:  0,
-            }}
-        />
-            <Handle 
-            type='target'
-            position={Position.Bottom}
-            id='bottom-target'
-            style={{ ...handleStyle, opacity : 0, bottom : 5}}
-        />
-            <Handle 
-            type='target'
-            position={Position.Left}
-            id='left-target'
-            style={{
-                ...handleStyle,
-                opacity : 0 , 
-                left : 5 
-            }}
-        />
-            <Handle 
-            type='target'
-            position={Position.Right}
-            id='right-target'
-            style={{
-                ...handleStyle,
-                opacity : 0,
-                right: 5
-            }}
-        />
-    
-        
-        <Handle
-            type="source"
-            position={Position.Top}
-            id="top-source"
-            style={{
-                ...handleStyle,
-                top : hover ? 0 : 5 ,
-                opacity: hover ? 1 : 0,
-            }}
-        />
-        <Handle
-            type="source"
-            position={Position.Bottom}
-            id="bottom-source"
-            style={{
-                ...handleStyle,
-                bottom : hover ? 0 : 5 ,
-            opacity: hover ? 1 : 0,
-            }}
-        />
-        <Handle
-            type="source"
-            position={Position.Left}
-            id="left-source"
-            style={{
-            ...handleStyle,
-            left : hover ? 0 : 5 ,
-            opacity: hover ? 1 : 0,
-            }}
-        />
-        <Handle
-            type="source"
-            position={Position.Right}
-            id="right-source"
-            style={{
-            ...handleStyle,
-            right : hover ? 0 : 5 ,
-            opacity:   hover ? 1 : 0,
-            }}
-        />
-            
-        </>
-    )
-}
+      <div
+        className="w-fit h-fit shadow-xl relative"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+      >
+        <CloseBar id={id} />
+        <div className="relative w-fit h-fit bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-4 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 duration-200">
+          <IFrameNode
+            linkpage={`title?title=${encodeURIComponent(title)}`}
+            nodeId={id}
+            mainpage={false}
+            title={title}
+          />
+        </div>
+        <NodeHandles hover={hover} />
+      </div>
+    );
+  }
+);

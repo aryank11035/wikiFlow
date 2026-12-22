@@ -1,7 +1,8 @@
 
+import { memo } from 'react';
 import { BaseEdge, getBezierPath, type EdgeProps } from '@xyflow/react';
 
-function CustomClickableEdge({ 
+const CustomClickableEdge = memo(function CustomClickableEdge({ 
 
   sourceX, 
   sourceY, 
@@ -54,6 +55,6 @@ function CustomClickableEdge({
       )}
     </>
   );
-}
+})
 
 export default CustomClickableEdge;
