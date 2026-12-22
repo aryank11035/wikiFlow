@@ -2,7 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SendHTMLFormat, SendHTMLFormatforTitle } from './helpers/send-html-format.js';
+import {
+  fetchWikipediaHtml,
+  formatWikipediaHtml,
+} from '../api/_lib/wiki-proxy.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +17,7 @@ const SERVER_ORIGIN = process.env.SERVER_ORIGIN || `http://localhost:${PORT}`;
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json());
-app.use('/helpers', express.static(path.join(__dirname, 'helpers')));
+app.use('/helpers', express.static(path.join(__dirname, '../public/helpers')));
 
 app.get('/', (req, res) => {
   res.json({
@@ -29,15 +32,14 @@ app.get('/', (req, res) => {
 
 app.get('/mainpage', async (req, res) => {
   try {
-    const mainPageResponse = await fetch(
-      'https://en.wikipedia.org/api/rest_v1/page/html/Main_Page'
-    );
-
-    if (!mainPageResponse.ok) {
-      throw new Error('Failed to fetch Wikipedia main page');
-    }
-
-    await SendHTMLFormat(mainPageResponse, res);
+    const html = await fetchWikipediaHtml('Main_Page');
+    const styledHtml = formatWikipediaHtml(html, {
+      serverOrigin: SERVER_ORIGIN,
+      clientOrigin: CLIENT_ORIGIN,
+      includeHeadingScript: false,
+    });
+    res.setHeader('Content-type', 'text/html; charset=utf-8');
+    res.send(styledHtml);
   } catch (error) {
     console.error('Error fetching main page:', error);
     res.status(500).send('<html><body><h1>Error loading page</h1></body></html>');
@@ -54,15 +56,14 @@ app.get('/title', async (req, res) => {
   }
 
   try {
-    const titlePageResponse = await fetch(
-      `https://en.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(title)}`
-    );
-
-    if (!titlePageResponse.ok) {
-      throw new Error('Failed to fetch Wikipedia page');
-    }
-
-    await SendHTMLFormatforTitle(titlePageResponse, res);
+    const html = await fetchWikipediaHtml(title);
+    const styledHtml = formatWikipediaHtml(html, {
+      serverOrigin: SERVER_ORIGIN,
+      clientOrigin: CLIENT_ORIGIN,
+      includeHeadingScript: true,
+    });
+    res.setHeader('Content-type', 'text/html; charset=utf-8');
+    res.send(styledHtml);
   } catch (error) {
     console.error('Error fetching Wikipedia page:', error);
     res.status(500).send('<html><body><h1>Error loading page</h1></body></html>');

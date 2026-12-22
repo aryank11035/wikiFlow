@@ -1,7 +1,7 @@
 let NODE_ID = null;
 
 const CLIENT_ORIGIN =
-  window.__WIKIFLOW_CLIENT_ORIGIN__ || 'http://localhost:5173';
+  window.__WIKIFLOW_CLIENT_ORIGIN__ || window.location.origin;
 
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
