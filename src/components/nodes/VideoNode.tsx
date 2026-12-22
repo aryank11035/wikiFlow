@@ -52,7 +52,7 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
   }, [video]);
 
   const fileUrl = useMemo(() => {
-    if (video?.kind === 'file') {
+    if (video?.kind === 'file' && video.file instanceof File) {
       return URL.createObjectURL(video.file);
     }
     return null;
@@ -199,9 +199,13 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
         animate={{ width }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         onAnimationComplete={() => updateNodeInternals(id)}
-        className="shadow-xl relative z-10"
+        className="relative"
       >
-        <div className="relative z-10">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 pointer-events-none shadow-xl rounded-xs"
+        />
+        <div className="relative z-20">
           <CloseBar id={id} title={video.title} />
           <motion.div
             initial={false}
@@ -244,8 +248,8 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
       <AnimatedNodePanel
         side="bottom"
         visible={!isPlaying && !data?.isCollapsed}
-        offset={44}
-        className="relative z-0 h-fit w-fit flex items-center p-1.5 px-3 gap-3"
+        offset={52}
+        className="relative z-10 h-fit w-fit flex items-center p-1.5 px-3 gap-3"
       >
         <div className="flex items-center gap-2">
           <button
@@ -256,7 +260,7 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
             title="Decrease size"
             className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
           >
-            <Minus className="size-5" strokeWidth={1.75} />
+            <Minus className="size-4" strokeWidth={1.5} />
           </button>
           <button
             type="button"
@@ -266,7 +270,7 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
             title="Increase size"
             className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
           >
-            <Plus className="size-5" strokeWidth={1.75} />
+            <Plus className="size-4" strokeWidth={1.5} />
           </button>
         </div>
 

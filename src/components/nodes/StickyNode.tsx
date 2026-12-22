@@ -1,4 +1,4 @@
-import { NodeResizeControl } from '@xyflow/react';
+import { NodeResizeControl, useReactFlow } from '@xyflow/react';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Play, X } from 'lucide-react';
 import { AnimatedNodePanel } from '../panels/AnimatedNodePanel';
@@ -20,6 +20,7 @@ interface StickyNodeData {
 export const StickyNode = memo(
   ({ data, id }: { data: StickyNodeData; id: string }) => {
     const deleteNode = useDeleteNode();
+    const { updateNodeData } = useReactFlow();
 
     const [hover, setHover] = useState(false);
     const [stickyInput, setStickyInput] = useState<string>(data?.text ?? '');
@@ -81,8 +82,13 @@ export const StickyNode = memo(
         <NodeHandles hover={hover} wrapSourceHandles />
 
         <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 pointer-events-none shadow-xl rounded-xs"
+        />
+
+        <div
           ref={containerRef}
-          className="absolute inset-0 z-10 bg-yellow-200/90 w-full h-full shadow-xl text-neutral-600 font-semibold flex flex-col border border-yellow-500/50 rounded-xs"
+          className="absolute inset-0 z-20 bg-yellow-200 w-full h-full text-neutral-600 font-semibold flex flex-col border border-yellow-500/50 rounded-xs"
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
           onDoubleClick={handleDoubleClick}
@@ -103,7 +109,11 @@ export const StickyNode = memo(
             className={`grow p-2 outline-0 border-0 bg-transparent overflow-hidden resize-none w-full placeholder:text-sm ${
               !isEditing ? 'pointer-events-none' : ''
             }`}
-            onChange={(e) => setStickyInput(e.target.value)}
+            onChange={(e) => {
+              const nextValue = e.target.value;
+              setStickyInput(nextValue);
+              updateNodeData(id, { text: nextValue });
+            }}
             value={stickyInput}
             onBlur={handleBlur}
           />
@@ -113,8 +123,8 @@ export const StickyNode = memo(
           <AnimatedNodePanel
             side="bottom"
             visible={!data.isCollapsed}
-            offset={20}
-            className="absolute left-0 top-full mt-2 z-0 h-fit w-fit"
+            offset={44}
+            className="absolute left-0 top-full mt-2 z-10 h-fit w-fit"
           >
             <button
               type="button"

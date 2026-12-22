@@ -53,13 +53,11 @@ export const AnimatedNodePanel = ({
   const hiddenCoords = getHiddenOffset(side, offset ?? DEFAULT_OFFSETS[side]);
   const hiddenState = {
     ...hiddenCoords,
-    opacity: 0,
     pointerEvents: 'none' as const,
   };
   const visibleState = {
     x: 0,
     y: 0,
-    opacity: 1,
     pointerEvents: 'auto' as const,
   };
 

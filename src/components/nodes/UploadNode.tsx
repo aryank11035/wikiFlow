@@ -6,7 +6,7 @@ export const UploadNode = memo(({ data }: { data: WikiFlowNodeData }) => {
   const pdf = data?.pdf;
 
   const url = useMemo(() => {
-    if (!pdf) return null;
+    if (!pdf || !(pdf instanceof File)) return null;
     return URL.createObjectURL(pdf);
   }, [pdf]);
 

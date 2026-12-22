@@ -7,7 +7,7 @@ const handleStyle: CSSProperties = {
   background: '#a3a3a3', // neutral-400
   borderColor: '#737373', // neutral-500
   borderRadius: '2px',
-  zIndex: 10,
+  zIndex: 30,
   cursor: 'pointer',
 };
 

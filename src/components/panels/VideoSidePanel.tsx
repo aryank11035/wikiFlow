@@ -60,8 +60,8 @@ export const VideoSidePanel = ({
     <AnimatedNodePanel
       side="left"
       visible={visible}
-      offset={28}
-      className="absolute right-full mr-2 top-0 z-0 h-fit w-fit flex flex-col items-center p-2 px-1.5 gap-2"
+      offset={52}
+      className="absolute right-full mr-2 top-0 z-10 h-fit w-fit flex flex-col items-center p-2 px-1.5 gap-2"
     >
       <button
         type="button"
@@ -71,9 +71,9 @@ export const VideoSidePanel = ({
         className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
       >
         {isTreeCollapsed ? (
-          <UnfoldHorizontal className="size-4" strokeWidth={1.75} />
+          <UnfoldHorizontal className="size-4" strokeWidth={1.5} />
         ) : (
-          <Layers className="size-4" strokeWidth={1.75} />
+          <Layers className="size-4" strokeWidth={1.5} />
         )}
       </button>
 
@@ -86,7 +86,7 @@ export const VideoSidePanel = ({
         title="Duplicate"
         className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
       >
-        <Copy className="size-4" strokeWidth={1.75} />
+        <Copy className="size-4" strokeWidth={1.5} />
       </button>
 
       <div className="border-t border-t-neutral-300 dark:border-t-neutral-700 w-5" />
@@ -98,7 +98,7 @@ export const VideoSidePanel = ({
         title="Delete"
         className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-red-600 dark:hover:text-red-400 duration-200 cursor-pointer"
       >
-        <Trash2 className="size-4" strokeWidth={1.75} />
+        <Trash2 className="size-4" strokeWidth={1.5} />
       </button>
     </AnimatedNodePanel>
   );

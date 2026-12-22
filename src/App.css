@@ -14,6 +14,20 @@ textarea {
   line-height: 1.3;
 }
 
+.react-flow__panel {
+  margin: 0;
+}
+
+.react-flow__panel.top.center,
+.react-flow__panel.bottom.center {
+  transform: translateX(-50%);
+}
+
+.react-flow__panel.left.center,
+.react-flow__panel.right.center {
+  transform: translateY(-50%);
+}
+
 .react-flow__nodesselection-rect {
   display: none;
 }
@@ -79,26 +93,26 @@ html, body, #root {
 
 .dark .react-flow__node .shadow-xl {
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    0 16px 34px -4px rgba(0, 0, 0, 0.78),
-    0 36px 80px -8px rgba(0, 0, 0, 0.92),
-    0 0 0 1px rgba(0, 0, 0, 0.75);
+    0 2px 6px rgba(0, 0, 0, 0.32),
+    0 14px 28px -4px rgba(0, 0, 0, 0.38),
+    0 28px 60px -10px rgba(0, 0, 0, 0.46),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
 .dark .react-flow__node .shadow-2xl {
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.7),
-    0 20px 44px -4px rgba(0, 0, 0, 0.84),
-    0 44px 96px -8px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(0, 0, 0, 0.8);
+    0 3px 8px rgba(0, 0, 0, 0.36),
+    0 18px 36px -6px rgba(0, 0, 0, 0.44),
+    0 36px 74px -10px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
 }
 
 .dark .react-flow__node.selected .shadow-xl,
 .dark .react-flow__node.selected .shadow-2xl {
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.78),
-    0 24px 52px -4px rgba(0, 0, 0, 0.88),
-    0 52px 108px -8px rgba(0, 0, 0, 0.98),
+    0 4px 10px rgba(0, 0, 0, 0.42),
+    0 20px 42px -6px rgba(0, 0, 0, 0.5),
+    0 40px 84px -10px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 #the-iframe::-webkit-scrollbar {

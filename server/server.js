@@ -33,10 +33,12 @@ app.get('/', (req, res) => {
 app.get('/mainpage', async (req, res) => {
   try {
     const html = await fetchWikipediaHtml('Main_Page');
+    const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const styledHtml = formatWikipediaHtml(html, {
       serverOrigin: SERVER_ORIGIN,
       clientOrigin: CLIENT_ORIGIN,
       includeHeadingScript: false,
+      theme,
     });
     res.setHeader('Content-type', 'text/html; charset=utf-8');
     res.send(styledHtml);
@@ -57,10 +59,12 @@ app.get('/title', async (req, res) => {
 
   try {
     const html = await fetchWikipediaHtml(title);
+    const theme = req.query.theme === 'dark' ? 'dark' : 'light';
     const styledHtml = formatWikipediaHtml(html, {
       serverOrigin: SERVER_ORIGIN,
       clientOrigin: CLIENT_ORIGIN,
       includeHeadingScript: true,
+      theme,
     });
     res.setHeader('Content-type', 'text/html; charset=utf-8');
     res.send(styledHtml);

@@ -21,8 +21,10 @@ import { VideoNode } from './components/nodes/VideoNode';
 import { withNodeAnimation } from './components/nodes/withNodeAnimation';
 import { MenuPanel } from './components/panels/MenuPanel';
 import { SearchPanel } from './components/panels/SearchPanel';
+import { SideToolsPanel } from './components/panels/SideToolsPanel';
 import { ThemePill } from './components/panels/ThemePill';
 import { ZoomPanel } from './components/panels/ZoomPanel';
+import { ThemeContext } from './components/provider/theme-context';
 import CustomClickableEdge from './components/CustomEdge';
 import { OffsetConnectionLine } from './components/CustomConnectionLine';
 import { calculateBestHandles } from './helpers/calculate-best-handles';
@@ -73,6 +75,7 @@ const initialNodes: WikiFlowNode[] = [
 const initialEdges: WikiFlowEdge[] = [];
 
 const proOptions = { hideAttribution: true };
+const fitViewOptions = { padding: 0.25 };
 const THEME_STORAGE_KEY = 'wikiflow-theme';
 
 function getInitialDarkMode(): boolean {
@@ -88,6 +91,9 @@ export default function App() {
   const [nodes, setNodes, onNodesChange] = useNodesState<WikiFlowNode>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<WikiFlowEdge>(initialEdges);
   const [selectionBoxEnabled, setSelectionBoxEnabled] = useState(false);
+  const [activeModal, setActiveModal] = useState<
+    'search' | 'video' | 'save' | 'saved' | null
+  >(null);
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
 
   useEffect(() => {
@@ -118,7 +124,12 @@ export default function App() {
   const { createNewNode } = useNodeAction();
   const { deleteEdge, deleteNode } = useDeleteActions();
 
-  useCollapseNodes({ nodesRef, edgesRef, setNodes, setEdges });
+  const { moveCollapsedChildren } = useCollapseNodes({
+    nodesRef,
+    edgesRef,
+    setNodes,
+    setEdges,
+  });
   useIframeBridge({ nodesRef, createNewNode, setEdges });
 
   const {
@@ -151,6 +162,8 @@ export default function App() {
 
   const onNodeDrag = useCallback(
     (_e: React.MouseEvent, draggedNode: Node) => {
+      moveCollapsedChildren(draggedNode);
+
       setEdges((currentEdges) => {
         let changed = false;
         const nextEdges = currentEdges.map((edge) => {
@@ -188,7 +201,7 @@ export default function App() {
         return changed ? nextEdges : currentEdges;
       });
     },
-    [setEdges]
+    [moveCollapsedChildren, setEdges]
   );
 
   const handleMainPage = useCallback(() => {
@@ -213,6 +226,7 @@ export default function App() {
   }, []);
 
   return (
+    <ThemeContext.Provider value={isDark}>
     <div ref={wrapperRef} style={{ height: '100vh', width: '100%' }}>
       <ReactFlow
         colorMode={isDark ? 'dark' : 'light'}
@@ -243,12 +257,35 @@ export default function App() {
         minZoom={0.1}
         maxZoom={4}
         fitView
+        fitViewOptions={fitViewOptions}
       >
         <Panel position="top-center">
-          <SearchPanel />
+          <SearchPanel
+            isOpen={activeModal === 'search'}
+            onOpen={() => setActiveModal('search')}
+            onClose={() => setActiveModal(null)}
+          />
+        </Panel>
+        <Panel position="center-left">
+          <SideToolsPanel
+            activeModal={
+              activeModal === 'video' ||
+              activeModal === 'save' ||
+              activeModal === 'saved'
+                ? activeModal
+                : null
+            }
+            onOpenModal={(modal) => setActiveModal(modal)}
+            onCloseModal={() => setActiveModal(null)}
+          />
         </Panel>
         <Panel position="bottom-center">
-          <MenuPanel handleMainPage={handleMainPage} enableShift={enableShift} />
+          <MenuPanel
+            handleMainPage={handleMainPage}
+            enableShift={enableShift}
+            isAnyModalOpen={activeModal !== null}
+            onOpenSearch={() => setActiveModal('search')}
+          />
         </Panel>
         <Panel position="top-right">
           <ZoomPanel />
@@ -258,5 +295,6 @@ export default function App() {
         </Panel>
       </ReactFlow>
     </div>
+    </ThemeContext.Provider>
   );
 }

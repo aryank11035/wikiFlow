@@ -1,16 +1,41 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createNodeId, useNodeAction } from '../../helpers/create-node';
+import { BlurBackdrop } from './BlurModal';
 
 interface WikiSearchResult {
   title: string;
   description?: string;
 }
 
-export const SearchPanel = () => {
+interface SearchPanelProps {
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+}
+
+export const SearchPanel = ({ isOpen, onOpen, onClose }: SearchPanelProps) => {
   const [search, setSearch] = useState('');
   const [searchedTitle, setSearchedTitle] = useState<WikiSearchResult[] | undefined>();
+  const inputRef = useRef<HTMLInputElement>(null);
   const { createNewNode } = useNodeAction();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    inputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     const query = search.trim();
@@ -48,48 +73,95 @@ export const SearchPanel = () => {
       type: 'titlePageNode',
       title,
     });
+    onClose();
   };
 
-  return (
-    <>
-      <div className="h-fit w-140 border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 dark:bg-neutral-900/70 backdrop-blur-md relative flex items-center px-2 py-2 justify-between duration-200">
+  const searchBox = (
+    <div
+      className="flex flex-col items-center"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="relative h-12 w-140 border border-t-0 border-neutral-300 dark:border-neutral-700 rounded-b-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center px-3  justify-between duration-200">
         <input
-          className="absolute inset-0 outline-none px-10 font-light bg-transparent text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500"
+          ref={inputRef}
+          className="absolute inset-0 outline-none px-12 font-light bg-transparent text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500"
           placeholder="Search Wikipedia..."
+          onFocus={() => {
+            if (!isOpen) onOpen();
+          }}
           onChange={(e) => {
             const nextValue = e.target.value;
             setSearch(nextValue);
+            if (!isOpen) onOpen();
             if (nextValue.trim().length < 2) {
               setSearchedTitle(undefined);
             }
           }}
           value={search}
         />
-        <Search className="size-6 text-neutral-300 dark:text-neutral-500" strokeWidth={1.1} />
-        {searchedTitle && (
-          <X
-            className="size-6 text-neutral-300 dark:text-neutral-500 cursor-pointer hover:text-neutral-500 dark:hover:text-neutral-200 duration-200 z-20"
-            strokeWidth={1.1}
-            onClick={() => setSearchedTitle(undefined)}
-          />
+        <Search
+          className="size-6 text-neutral-700 dark:text-neutral-300 pointer-events-none"
+          strokeWidth={1.5}
+        />
+        {(search || searchedTitle) && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setSearch('');
+              setSearchedTitle(undefined);
+              inputRef.current?.focus();
+            }}
+            className="text-neutral-700 dark:text-neutral-300 cursor-pointer hover:text-black dark:hover:text-white duration-200 z-20"
+          >
+            <X className="size-6" strokeWidth={1.5} />
+          </button>
         )}
       </div>
 
-      {searchedTitle && (
-        <div className="h-70 overflow-y-auto w-140 border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 dark:bg-neutral-900/80 backdrop-blur-md relative flex items-center px-2 py-2 mt-7 flex-col duration-200">
+      {isOpen && searchedTitle && (
+        <div className="h-70 overflow-y-auto no-scrollbar w-140 border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/75 dark:bg-neutral-900/80 backdrop-blur-md relative flex items-center px-2 py-2 mt-3 flex-col duration-200 shadow-xl">
           {searchedTitle.map(({ title, description }) => (
             <button
               type="button"
-              className="flex flex-col w-full py-2 cursor-pointer px-2 hover:bg-white/30 dark:hover:bg-white/10 rounded-sm duration-200 active:scale-98"
+              className="flex flex-col w-full py-2 cursor-pointer px-3 hover:bg-neutral-200/70 dark:hover:bg-white/10 rounded-xl duration-200 active:scale-98"
               key={title}
               onClick={() => onTitleClick(title)}
             >
-              <h1 className="text-xl text-left w-full font-semibold text-neutral-900 dark:text-neutral-100">{title}</h1>
-              <p className="text-neutral-500 dark:text-neutral-400 text-sm text-left">{description}</p>
-              <div className="w-full border-t border-t-neutral-400 dark:border-t-neutral-700 mt-3" />
+              <h1 className="text-lg text-left w-full font-semibold text-neutral-900 dark:text-neutral-100">
+                {title}
+              </h1>
+              <p className="text-neutral-500 dark:text-neutral-400 text-xs text-left">
+                {description}
+              </p>
             </button>
           ))}
         </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {!isOpen && searchBox}
+
+      {createPortal(
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              key="search-panel-blur"
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={onClose}
+              className="fixed inset-0 z-50 flex items-start justify-center pt-0"
+            >
+              <BlurBackdrop />
+              <div className="relative">{searchBox}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
       )}
     </>
   );

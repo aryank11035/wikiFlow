@@ -14,6 +14,7 @@ type TreePhase = 'collapsing' | 'collapsed' | 'expanding';
 
 interface CollapsedTreeEntry {
   phase: TreePhase;
+  lastRootPosition: { x: number; y: number };
   savedNodes: Map<string, SavedNodeState>;
   edgeIds: Set<string>;
   targets: Map<string, AnimationTarget>;
@@ -67,6 +68,7 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
               ...node,
               position: { ...target.to },
               zIndex: target.zIndex,
+              draggable: false,
               data: { ...node.data, isCollapsed: true },
             };
           })
@@ -97,6 +99,7 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
               ...node,
               position: { ...prev.position },
               zIndex: prev.zIndex,
+              draggable: true,
               data: { ...node.data, isCollapsed: false },
             };
           })
@@ -185,9 +188,15 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
       );
       if (!plan) return;
 
+      const rootSaved = plan.savedNodes.get(rootId);
+      const rootPosition = rootSaved
+        ? { ...rootSaved.position }
+        : { x: 0, y: 0 };
+
       const targetMap = new Map(plan.targets.map((t) => [t.id, t]));
       const entry: CollapsedTreeEntry = {
         phase: 'collapsing',
+        lastRootPosition: rootPosition,
         savedNodes: plan.savedNodes,
         edgeIds: plan.edgeIds,
         targets: targetMap,
@@ -210,6 +219,7 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
             return {
               ...node,
               zIndex: target.zIndex,
+              draggable: false,
               data: { ...node.data, isCollapsed: true },
             };
           }
@@ -267,7 +277,11 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
           }
           const prev = savedNodes.get(node.id);
           if (!prev || prev.isRoot) return node;
-          return { ...node, data: { ...node.data, isCollapsed: false } };
+          return {
+            ...node,
+            draggable: true,
+            data: { ...node.data, isCollapsed: false },
+          };
         })
       );
 
@@ -376,5 +390,84 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
     };
   }, [flushInFlightTrees, stopAllAnimations, toggleCollapseAll, toggleTree]);
 
-  return { toggleTree, toggleCollapse: toggleCollapseAll };
+  const moveCollapsedChildren = useCallback(
+    (draggedNode: Node) => {
+      const rootEntry = collapsedTreesRef.current.get(draggedNode.id);
+      if (!rootEntry || rootEntry.phase === 'expanding') return;
+
+      const dx = draggedNode.position.x - rootEntry.lastRootPosition.x;
+      const dy = draggedNode.position.y - rootEntry.lastRootPosition.y;
+      if (dx === 0 && dy === 0) return;
+
+      const movedChildIds = new Set<string>();
+      const stack: string[] = [draggedNode.id];
+      const visitedRoots = new Set<string>();
+
+      while (stack.length > 0) {
+        const currentRootId = stack.pop()!;
+        if (visitedRoots.has(currentRootId)) continue;
+        visitedRoots.add(currentRootId);
+
+        const entry = collapsedTreesRef.current.get(currentRootId);
+        if (!entry || entry.phase === 'expanding') continue;
+
+        entry.lastRootPosition = {
+          x: entry.lastRootPosition.x + dx,
+          y: entry.lastRootPosition.y + dy,
+        };
+
+        const rootSaved = entry.savedNodes.get(currentRootId);
+        if (rootSaved) {
+          rootSaved.position = {
+            x: rootSaved.position.x + dx,
+            y: rootSaved.position.y + dy,
+          };
+        }
+
+        for (const [childId, target] of entry.targets.entries()) {
+          target.from = {
+            x: target.from.x + dx,
+            y: target.from.y + dy,
+          };
+          target.to = {
+            x: target.to.x + dx,
+            y: target.to.y + dy,
+          };
+
+          const saved = entry.savedNodes.get(childId);
+          if (saved && !saved.isRoot) {
+            saved.position = {
+              x: saved.position.x + dx,
+              y: saved.position.y + dy,
+            };
+          }
+
+          movedChildIds.add(childId);
+          if (collapsedTreesRef.current.has(childId)) {
+            stack.push(childId);
+          }
+        }
+      }
+
+      if (movedChildIds.size === 0) return;
+
+      setNodes((nodes) =>
+        nodes.map((node) => {
+          if (node.id === draggedNode.id || !movedChildIds.has(node.id)) {
+            return node;
+          }
+          return {
+            ...node,
+            position: {
+              x: node.position.x + dx,
+              y: node.position.y + dy,
+            },
+          };
+        })
+      );
+    },
+    [setNodes]
+  );
+
+  return { toggleTree, toggleCollapse: toggleCollapseAll, moveCollapsedChildren };
 }
