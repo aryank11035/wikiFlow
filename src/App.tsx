@@ -18,10 +18,12 @@ import { AboutNode } from './components/nodes/AboutNode';
 import { StickyNode } from './components/nodes/StickyNode';
 import { UploadNode } from './components/nodes/UploadNode';
 import { VideoNode } from './components/nodes/VideoNode';
+import { ShapeNode } from './components/nodes/ShapeNode';
 import { withNodeAnimation } from './components/nodes/withNodeAnimation';
 import { MenuPanel } from './components/panels/MenuPanel';
 import { NodeActionPanelContext } from './components/panels/NodeSidePanel';
 import { SearchPanel } from './components/panels/SearchPanel';
+import { ShapeDrawOverlay } from './components/panels/ShapeDrawOverlay';
 import { SideToolsPanel } from './components/panels/SideToolsPanel';
 import { ThemePill } from './components/panels/ThemePill';
 import { ZoomPanel } from './components/panels/ZoomPanel';
@@ -29,14 +31,15 @@ import { ThemeContext } from './components/provider/theme-context';
 import CustomClickableEdge from './components/CustomEdge';
 import { OffsetConnectionLine } from './components/CustomConnectionLine';
 import { calculateBestHandles } from './helpers/calculate-best-handles';
-import { useNodeAction } from './helpers/create-node';
+import { createNodeId, useNodeAction } from './helpers/create-node';
 import { useDeleteActions } from './helpers/delete-node';
+import { playPopSfx } from './helpers/pop-sfx';
 import { playSfx } from './helpers/sfx';
 import { useCollapseNodes } from './helpers/use-collapse-nodes';
 import { useCtrlPan } from './helpers/use-ctrl-pan';
 import { useFlowInteractions } from './helpers/use-flow-interactions';
 import { useIframeBridge } from './helpers/use-iframe-bridge';
-import type { WikiFlowEdge, WikiFlowNode } from './types/flow';
+import type { ShapeData, ShapeKind, WikiFlowEdge, WikiFlowNode } from './types/flow';
 
 const nodeTypes = {
   mainPageNode: withNodeAnimation(MainPageNode),
@@ -46,6 +49,7 @@ const nodeTypes = {
   stickyNode: withNodeAnimation(StickyNode),
   uploadNode: withNodeAnimation(UploadNode),
   videoNode: withNodeAnimation(VideoNode),
+  shapeNode: withNodeAnimation(ShapeNode),
 };
 
 const edgeTypes = {
@@ -92,13 +96,20 @@ function getInitialDarkMode(): boolean {
 export default function App() {
   const [nodes, setNodes, onNodesChange] = useNodesState<WikiFlowNode>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<WikiFlowEdge>(initialEdges);
-  const [selectionBoxEnabled, setSelectionBoxEnabled] = useState(false);
+  const [selectionBoxEnabled] = useState(false);
   const [activeModal, setActiveModal] = useState<
     'search' | 'video' | 'save' | 'saved' | null
   >(null);
+  const [activeShapeTool, setActiveShapeTool] = useState<ShapeKind | null>(null);
   const [actionPanelNodeId, setActionPanelNodeId] = useState<string | null>(null);
   const [connectingFromNodeId, setConnectingFromNodeId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
+
+  const shapeDragRef = useRef<{
+    shapeId: string;
+    startShapePos: { x: number; y: number };
+    children: Array<{ id: string; startPos: { x: number; y: number } }>;
+  } | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -164,25 +175,114 @@ export default function App() {
     [deleteEdge, deleteNode]
   );
 
+  const handleNodeDragStart = useCallback(
+    (_event: React.MouseEvent, draggedNode: Node) => {
+      onNodeDragStart();
+
+      if (draggedNode.type !== 'shapeNode') {
+        shapeDragRef.current = null;
+        return;
+      }
+
+      const shapeW =
+        draggedNode.measured?.width ??
+        (typeof draggedNode.style?.width === 'number'
+          ? draggedNode.style.width
+          : 0);
+      const shapeH =
+        draggedNode.measured?.height ??
+        (typeof draggedNode.style?.height === 'number'
+          ? draggedNode.style.height
+          : 0);
+
+      const minX = draggedNode.position.x;
+      const maxX = draggedNode.position.x + shapeW;
+      const minY = draggedNode.position.y;
+      const maxY = draggedNode.position.y + shapeH;
+
+      const children = nodesRef.current
+        .filter((n) => {
+          if (n.id === draggedNode.id || n.type === 'shapeNode') return false;
+          if (n.data?.isCollapsed) return false;
+          const w =
+            n.measured?.width ??
+            (typeof n.style?.width === 'number' ? n.style.width : 0);
+          const h =
+            n.measured?.height ??
+            (typeof n.style?.height === 'number' ? n.style.height : 0);
+          const cx = n.position.x + w / 2;
+          const cy = n.position.y + h / 2;
+          return cx >= minX && cx <= maxX && cy >= minY && cy <= maxY;
+        })
+        .map((n) => ({ id: n.id, startPos: { ...n.position } }));
+
+      shapeDragRef.current = {
+        shapeId: draggedNode.id,
+        startShapePos: { ...draggedNode.position },
+        children,
+      };
+    },
+    [onNodeDragStart]
+  );
+
+  const handleNodeDragStop = useCallback(() => {
+    shapeDragRef.current = null;
+    onNodeDragStop();
+  }, [onNodeDragStop]);
+
   const onNodeDrag = useCallback(
     (_e: React.MouseEvent, draggedNode: Node) => {
       moveCollapsedChildren(draggedNode);
 
+      const activeShapeDrag = shapeDragRef.current;
+      const movedIds = new Set<string>([draggedNode.id]);
+      let nextNodesSnapshot = nodesRef.current;
+
+      if (
+        activeShapeDrag &&
+        activeShapeDrag.shapeId === draggedNode.id &&
+        activeShapeDrag.children.length > 0
+      ) {
+        const dx = draggedNode.position.x - activeShapeDrag.startShapePos.x;
+        const dy = draggedNode.position.y - activeShapeDrag.startShapePos.y;
+        const childTargetMap = new Map(
+          activeShapeDrag.children.map((child) => {
+            movedIds.add(child.id);
+            return [
+              child.id,
+              { x: child.startPos.x + dx, y: child.startPos.y + dy },
+            ];
+          })
+        );
+
+        nextNodesSnapshot = nodesRef.current.map((n) => {
+          const target = childTargetMap.get(n.id);
+          return target ? { ...n, position: target } : n;
+        });
+
+        setNodes((currentNodes) =>
+          currentNodes.map((n) => {
+            const target = childTargetMap.get(n.id);
+            return target ? { ...n, position: target } : n;
+          })
+        );
+      }
+
       setEdges((currentEdges) => {
         let changed = false;
         const nextEdges = currentEdges.map((edge) => {
-          if (edge.source !== draggedNode.id && edge.target !== draggedNode.id) {
+          if (!movedIds.has(edge.source) && !movedIds.has(edge.target)) {
             return edge;
           }
 
           const sourceNode =
             edge.source === draggedNode.id
               ? draggedNode
-              : nodesRef.current.find((n) => n.id === edge.source);
+              : nextNodesSnapshot.find((n) => n.id === edge.source);
           const targetNode =
             edge.target === draggedNode.id
               ? draggedNode
-              : nodesRef.current.find((n) => n.id === edge.target);
+              : nextNodesSnapshot.find((n) => n.id === edge.target);
 
           if (!sourceNode || !targetNode) return edge;
 
@@ -205,7 +305,7 @@ export default function App() {
         return changed ? nextEdges : currentEdges;
       });
     },
-    [moveCollapsedChildren, setEdges]
+    [moveCollapsedChildren, setEdges, setNodes]
   );
 
   const handleMainPage = useCallback(() => {
@@ -254,6 +354,7 @@ export default function App() {
     (event: React.MouseEvent, node: Node) => {
       if (connectingFromNodeId) {
         event.stopPropagation();
+        if (node.type === 'shapeNode') return;
         if (connectingFromNodeId === node.id) {
           setConnectingFromNodeId(null);
           return;
@@ -314,9 +415,44 @@ export default function App() {
     [actionPanelNodeId, closeActionPanel, connectingFromNodeId, startConnect]
   );
 
-  const enableShift = useCallback(() => {
-    setSelectionBoxEnabled(true);
+  const handleShapeSelect = useCallback((kind: ShapeKind) => {
+    setActiveModal(null);
+    setActionPanelNodeId(null);
+    setConnectingFromNodeId(null);
+    setActiveShapeTool(kind);
   }, []);
+
+  const handleShapeComplete = useCallback(
+    ({
+      position,
+      size,
+      shape,
+    }: {
+      position: { x: number; y: number };
+      size: { width: number; height: number };
+      shape: ShapeData;
+    }) => {
+      const id = createNodeId('shape');
+      const newShapeNode: WikiFlowNode = {
+        id,
+        position,
+        style: size,
+        zIndex: 0,
+        type: 'shapeNode',
+        data: {
+          label: shape.name || shape.kind,
+          color: 'yellow',
+          shape,
+        },
+      };
+
+      playPopSfx('enter', id, { waitForUnlock: true });
+      // Prepend so newly drawn shapes always stay behind existing nodes inside them
+      setNodes((currentNodes) => [newShapeNode, ...currentNodes]);
+      setActiveShapeTool(null);
+    },
+    [setNodes]
+  );
 
   return (
     <ThemeContext.Provider value={isDark}>
@@ -335,9 +471,9 @@ export default function App() {
         onConnect={onConnect}
         nodesConnectable={false}
         connectOnClick={false}
-        onNodeDragStart={onNodeDragStart}
+        onNodeDragStart={handleNodeDragStart}
         onNodeDrag={onNodeDrag}
-        onNodeDragStop={onNodeDragStop}
+        onNodeDragStop={handleNodeDragStop}
         onConnectStart={onConnectStart}
         onConnectEnd={onConnectEnd}
         onMoveStart={onMoveStart}
@@ -346,7 +482,6 @@ export default function App() {
         onPaneClick={clearPanelAndConnect}
         onEdgeClick={onEdgeClick}
         onSelectionChange={handleSelectionChange}
-        onSelectionDrag={enableShift}
         selectionOnDrag={selectionBoxEnabled}
         panOnDrag={!selectionBoxEnabled}
         selectionMode={SelectionMode.Partial}
@@ -380,9 +515,9 @@ export default function App() {
         <Panel position="bottom-center">
           <MenuPanel
             handleMainPage={handleMainPage}
-            enableShift={enableShift}
-            isAnyModalOpen={activeModal !== null}
+            isAnyModalOpen={activeModal !== null || activeShapeTool !== null}
             onOpenSearch={() => setActiveModal('search')}
+            onSelectShape={handleShapeSelect}
           />
         </Panel>
         <Panel position="top-right">
@@ -391,6 +526,11 @@ export default function App() {
         <Panel position="bottom-right">
           <ThemePill isDark={isDark} onToggle={toggleDarkMode} />
         </Panel>
+        <ShapeDrawOverlay
+          activeShape={activeShapeTool}
+          onCancel={() => setActiveShapeTool(null)}
+          onComplete={handleShapeComplete}
+        />
       </ReactFlow>
     </div>
     </NodeActionPanelContext.Provider>

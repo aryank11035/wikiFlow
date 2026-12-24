@@ -251,7 +251,7 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
               initial={false}
               animate={{ height }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-2 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 overflow-hidden duration-200"
+              className="relative w-full bg-neutral-100 dark:bg-neutral-900 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-2 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 overflow-hidden duration-200"
             >
               {video.kind === 'youtube' ? (
                 <iframe

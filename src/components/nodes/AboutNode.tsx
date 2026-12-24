@@ -12,7 +12,7 @@ export const AboutNode = memo(({ id }: { id: string }) => {
       onMouseLeave={() => setHover(false)}
     >
       <CloseBar id={id} />
-      <div className="relative w-70 h-80 bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-500 dark:text-neutral-400 rounded-b-xs p-2 font-bold flex items-center justify-center gap-4 flex-col duration-200">
+      <div className="relative w-70 h-80 bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 rounded-b-xs p-2 font-bold flex items-center justify-center gap-4 flex-col duration-200">
         <img src="/Logo.svg" alt="logo" className="size-10 dark:invert" />
         <p>WikiFlow (ALPHA)</p>
         <div className="flex flex-wrap items-center font-light gap-2">

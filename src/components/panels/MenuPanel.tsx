@@ -1,12 +1,25 @@
 import { motion } from 'framer-motion';
-import { BookOpen, BoxSelect, Search, StickyNote } from 'lucide-react';
+import {
+  BookOpen,
+  Circle,
+  RectangleHorizontal,
+  Search,
+  Shapes,
+  Square,
+  StickyNote,
+  Triangle,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useNodeAction } from '../../helpers/create-node';
+import { playSfx } from '../../helpers/sfx';
+import type { ShapeKind } from '../../types/flow';
+import { AnimatedNodePanel } from './AnimatedNodePanel';
 
 interface MenuPanelProps {
   handleMainPage: () => void;
-  enableShift: () => void;
   isAnyModalOpen: boolean;
   onOpenSearch: () => void;
+  onSelectShape: (kind: ShapeKind) => void;
 }
 
 const TOOLBAR_PANEL_CLASS =
@@ -15,13 +28,49 @@ const TOOLBAR_PANEL_CLASS =
 const TOOLBAR_BUTTON_CLASS =
   'size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
 
+const SHAPE_OPTIONS: ReadonlyArray<{
+  kind: ShapeKind;
+  label: string;
+  icon: typeof Square;
+}> = [
+  { kind: 'square', label: 'Square', icon: Square },
+  { kind: 'rectangle', label: 'Rectangle', icon: RectangleHorizontal },
+  { kind: 'circle', label: 'Circle', icon: Circle },
+  { kind: 'triangle', label: 'Triangle', icon: Triangle },
+];
+
 export const MenuPanel = ({
   handleMainPage,
-  enableShift,
   isAnyModalOpen,
   onOpenSearch,
+  onSelectShape,
 }: MenuPanelProps) => {
   const { createNewNode } = useNodeAction();
+  const [isShapesOpen, setIsShapesOpen] = useState(false);
+  const shapesWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isShapesOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!shapesWrapRef.current?.contains(e.target as Node)) {
+        setIsShapesOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsShapesOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isShapesOpen]);
 
   const createNoteNode = () => {
     createNewNode({
@@ -36,11 +85,40 @@ export const MenuPanel = ({
 
   return (
     <motion.div
-      className="w-fit h-fit flex items-end"
+      ref={shapesWrapRef}
+      className="relative w-fit h-fit flex items-end"
       animate={{ y: isAnyModalOpen ? 80 : 0 }}
       transition={{ type: 'spring', stiffness: 450, damping: 32 }}
     >
-      <div className={TOOLBAR_PANEL_CLASS}>
+      {/* Centered above the main toolbar; clipped at bottom-full so it never bleeds through */}
+      <div className="absolute bottom-full right-0  pb-2 pt-1 px-1 overflow-hidden z-0 pointer-events-none ">
+        <AnimatedNodePanel
+          side="top"
+          visible={isShapesOpen && !isAnyModalOpen}
+          offset={80}
+          duration={0.4}
+          className="h-fit w-fit flex items-center p-1  gap-1 "
+        >
+          {SHAPE_OPTIONS.map(({ kind, label, icon: Icon }) => (
+            <button
+              key={kind}
+              type="button"
+              aria-label={label}
+              title={label}
+              onClick={() => {
+                playSfx('click');
+                setIsShapesOpen(false);
+                onSelectShape(kind);
+              }}
+              className="size-8 flex items-center justify-center rounded-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 duration-150 cursor-pointer"
+            >
+              <Icon className="size-5" strokeWidth={1.5} />
+            </button>
+          ))}
+        </AnimatedNodePanel>
+      </div>
+
+      <div className={`${TOOLBAR_PANEL_CLASS} z-10`}>
         <div className="size-10 flex items-center justify-center">
           <img src="/Logo.svg" alt="logo" className="size-6 opacity-80 dark:invert" />
         </div>
@@ -74,13 +152,15 @@ export const MenuPanel = ({
         </button>
         <button
           type="button"
-          id="enable-shift"
-          aria-label="Enable box selection"
-          title="Enable box selection"
+          aria-label="Create shape"
+          title="Create shape"
+          onClick={() => {
+            playSfx('click');
+            setIsShapesOpen((prev) => !prev);
+          }}
           className={TOOLBAR_BUTTON_CLASS}
-          onClick={enableShift}
         >
-          <BoxSelect className="size-6" strokeWidth={1.5} />
+          <Shapes className="size-6" strokeWidth={1.5} />
         </button>
       </div>
     </motion.div>

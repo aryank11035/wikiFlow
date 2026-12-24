@@ -1,6 +1,13 @@
 import type { Edge, Node } from '@xyflow/react';
 import type { VideoSourceData, VideoTimestamp } from '../helpers/video-utils';
 
+export type ShapeKind = 'square' | 'rectangle' | 'circle' | 'triangle';
+
+export interface ShapeData {
+  kind: ShapeKind;
+  name?: string;
+}
+
 export type WikiFlowNodeType =
   | 'mainPageNode'
   | 'titlePageNode'
@@ -8,13 +15,15 @@ export type WikiFlowNodeType =
   | 'aboutNode'
   | 'stickyNode'
   | 'uploadNode'
-  | 'videoNode';
+  | 'videoNode'
+  | 'shapeNode';
 
 export interface WikiFlowNodeData extends Record<string, unknown> {
   label: string;
   data?: string;
   text?: string;
   color?: string;
+  shape?: ShapeData;
   pdf?: File;
   video?: VideoSourceData;
   timestamp?: VideoTimestamp;

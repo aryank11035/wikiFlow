@@ -63,7 +63,7 @@ export function useCtrlPan(clearAllInteractions: () => void) {
       if (
         !el ||
         el.tagName === 'IFRAME' ||
-        !el.closest('.react-flow') ||
+        (!el.closest('.react-flow') && !el.closest('[data-shape-overlay]')) ||
         el.closest('.react-flow__panel') ||
         el.closest('button, a, input, textarea, select, [role="button"]')
       ) {

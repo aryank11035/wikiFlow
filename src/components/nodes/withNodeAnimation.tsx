@@ -46,10 +46,14 @@ export function withNodeAnimation<P extends object>(
 
     const isConnectSource = connectingFromNodeId === id;
     const isConnectTargetCandidate =
-      connectingFromNodeId !== null && connectingFromNodeId !== id && !isHiddenBehindParent;
+      type !== 'shapeNode' &&
+      connectingFromNodeId !== null &&
+      connectingFromNodeId !== id &&
+      !isHiddenBehindParent;
 
     const showSidePanel =
       type !== 'videoNode' &&
+      type !== 'shapeNode' &&
       activeNodeId === id &&
       !isExiting &&
       !data?.isCollapsed;
@@ -64,7 +68,7 @@ export function withNodeAnimation<P extends object>(
         initial={{ scale: 0.6, opacity: 0 }}
         animate={
           isHiddenBehindParent
-            ? { scale: 0.35, opacity: 0 }
+            ? { scale: 0.25, opacity: 0 }
             : isExiting
               ? { scale: 0.6, opacity: 0 }
               : { scale: 1, opacity: 1 }
@@ -87,7 +91,7 @@ export function withNodeAnimation<P extends object>(
           }
         }}
       >
-        {type !== 'videoNode' && (
+        {type !== 'videoNode' && type !== 'shapeNode' && (
           <NodeSidePanel
             nodeId={id}
             visible={showSidePanel}

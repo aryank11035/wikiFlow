@@ -6,80 +6,13 @@ import { NodeActionPanelContext } from '../panels/NodeSidePanel';
 import { NodeHandles } from './NodeHandles';
 import { useDeleteNode } from '../../helpers/delete-node';
 import { fitFontSizeToContainer } from '../../helpers/fit-font-size';
+import { getNoteColor, NOTE_COLORS, type NoteColorId } from '../../helpers/note-colors';
 import { playSfx } from '../../helpers/sfx';
 import {
   formatTimestamp,
   VIDEO_SEEK_EVENT,
   type VideoTimestamp,
 } from '../../helpers/video-utils';
-
-const STICKY_COLORS = [
-  {
-    id: 'yellow',
-    label: 'Yellow',
-    bgClass: 'bg-yellow-200',
-    borderClass: 'border-yellow-500/50',
-    closeClass: 'text-yellow-600/60 hover:text-yellow-700',
-    swatchFill: '#fde047',
-    swatchStroke: '#ca8a04',
-  },
-  {
-    id: 'pink',
-    label: 'Pink',
-    bgClass: 'bg-pink-200',
-    borderClass: 'border-pink-400/60',
-    closeClass: 'text-pink-600/60 hover:text-pink-700',
-    swatchFill: '#f9a8d4',
-    swatchStroke: '#db2777',
-  },
-  {
-    id: 'blue',
-    label: 'Blue',
-    bgClass: 'bg-sky-200',
-    borderClass: 'border-sky-400/60',
-    closeClass: 'text-sky-600/60 hover:text-sky-700',
-    swatchFill: '#7dd3fc',
-    swatchStroke: '#0284c7',
-  },
-  {
-    id: 'green',
-    label: 'Green',
-    bgClass: 'bg-emerald-200',
-    borderClass: 'border-emerald-400/60',
-    closeClass: 'text-emerald-600/60 hover:text-emerald-700',
-    swatchFill: '#6ee7b7',
-    swatchStroke: '#059669',
-  },
-  {
-    id: 'purple',
-    label: 'Purple',
-    bgClass: 'bg-violet-200',
-    borderClass: 'border-violet-400/60',
-    closeClass: 'text-violet-600/60 hover:text-violet-700',
-    swatchFill: '#c4b5fd',
-    swatchStroke: '#7c3aed',
-  },
-  {
-    id: 'orange',
-    label: 'Orange',
-    bgClass: 'bg-orange-200',
-    borderClass: 'border-orange-400/60',
-    closeClass: 'text-orange-600/60 hover:text-orange-700',
-    swatchFill: '#fdba74',
-    swatchStroke: '#ea580c',
-  },
-  {
-    id: 'gray',
-    label: 'Gray',
-    bgClass: 'bg-neutral-200',
-    borderClass: 'border-neutral-400/70',
-    closeClass: 'text-neutral-600/70 hover:text-neutral-800',
-    swatchFill: '#d4d4d4',
-    swatchStroke: '#525252',
-  },
-] as const;
-
-type StickyColorId = (typeof STICKY_COLORS)[number]['id'];
 
 interface StickyNodeData {
   text?: string;
@@ -103,8 +36,7 @@ export const StickyNode = memo(
 
     const showColorPanel = activeNodeId === id && !data?.isCollapsed;
 
-    const activeColor =
-      STICKY_COLORS.find((c) => c.id === data?.color) ?? STICKY_COLORS[0];
+    const activeColor = getNoteColor(data?.color);
 
     const recomputeFontSize = useCallback(() => {
       const container = containerRef.current;
@@ -133,7 +65,7 @@ export const StickyNode = memo(
       setIsEditing(false);
     };
 
-    const handleColorChange = (colorId: StickyColorId) => {
+    const handleColorChange = (colorId: NoteColorId) => {
       if (colorId === activeColor.id) return;
       playSfx('click');
       updateNodeData(id, { color: colorId });
@@ -239,7 +171,7 @@ export const StickyNode = memo(
             offset={data?.timestamp ? 76 : 44}
             className="h-fit w-fit flex items-center gap-1.5 px-2 py-1"
           >
-            {STICKY_COLORS.map((swatch) => {
+            {NOTE_COLORS.map((swatch) => {
               const isSelected = swatch.id === activeColor.id;
               return (
                 <button

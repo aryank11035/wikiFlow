@@ -117,7 +117,10 @@ export function buildFlowGraph(nodes: Node[], edges: Edge[]): FlowGraph {
   };
 
   for (const edge of edges) {
-    if (!nodeMap.has(edge.source) || !nodeMap.has(edge.target)) continue;
+    const sourceNode = nodeMap.get(edge.source);
+    const targetNode = nodeMap.get(edge.target);
+    if (!sourceNode || !targetNode) continue;
+    if (sourceNode.type === 'shapeNode' || targetNode.type === 'shapeNode') continue;
     if (edge.source === edge.target) continue;
     validEdges.push(edge);
     hasParent.add(edge.target);
@@ -282,6 +285,63 @@ export function computeCollapsePlan(
   }
 
   if (targets.length === 0) return null;
+
+  // Also collapse any shape that holds one or more of the stacked child nodes
+  const getNodeSize = (node: Node) => ({
+    width:
+      node.measured?.width ??
+      (typeof node.style?.width === 'number' ? node.style.width : 0),
+    height:
+      node.measured?.height ??
+      (typeof node.style?.height === 'number' ? node.style.height : 0),
+  });
+
+  const collapsedChildIds = new Set(targets.map((t) => t.id));
+  const collapsedChildCenters = Array.from(collapsedChildIds)
+    .map((id) => nodeMap.get(id))
+    .filter((node): node is Node => Boolean(node))
+    .map((node) => {
+      const { width, height } = getNodeSize(node);
+      return {
+        x: node.position.x + width / 2,
+        y: node.position.y + height / 2,
+      };
+    });
+
+  for (const candidate of nodeMap.values()) {
+    if (candidate.type !== 'shapeNode' || collapsedChildIds.has(candidate.id)) {
+      continue;
+    }
+
+    const { width: shapeW, height: shapeH } = getNodeSize(candidate);
+    const minX = candidate.position.x;
+    const maxX = minX + shapeW;
+    const minY = candidate.position.y;
+    const maxY = minY + shapeH;
+
+    const containsCollapsedChild = collapsedChildCenters.some(
+      (c) => c.x >= minX && c.x <= maxX && c.y >= minY && c.y <= maxY
+    );
+    if (!containsCollapsedChild) continue;
+
+    if (!savedNodes.has(candidate.id)) {
+      savedNodes.set(candidate.id, {
+        position: { ...candidate.position },
+        zIndex: candidate.zIndex,
+      });
+    }
+
+    targets.push({
+      id: candidate.id,
+      from: { ...candidate.position },
+      to: {
+        x: rootCenterX - shapeW / 2,
+        y: rootCenterY - shapeH / 2,
+      },
+      zIndex: 1,
+      hideBehindParent: true,
+    });
+  }
 
   const edgeIds = existingEdgeIds ? new Set(existingEdgeIds) : new Set<string>();
   for (const edge of validEdges) {

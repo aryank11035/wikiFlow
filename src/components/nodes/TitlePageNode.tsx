@@ -17,7 +17,7 @@ export const TitlePageNode = memo(
         onMouseLeave={() => setHover(false)}
       >
         <CloseBar id={id} />
-        <div className="relative w-fit h-fit bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-4 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 duration-200">
+        <div className="relative w-fit h-fit bg-neutral-100 dark:bg-neutral-900 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-4 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 duration-200">
           <IFrameNode
             linkpage={`title?title=${encodeURIComponent(title)}`}
             nodeId={id}
