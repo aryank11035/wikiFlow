@@ -1,4 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
+import { playSfx } from '../../helpers/sfx';
 
 interface ThemePillProps {
   isDark: boolean;
@@ -6,10 +7,15 @@ interface ThemePillProps {
 }
 
 export const ThemePill = ({ isDark, onToggle }: ThemePillProps) => {
+  const handleClick = () => {
+    playSfx('toggle', { pitchMultiplier: isDark ? 1.12 : 0.88 });
+    onToggle();
+  };
+
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={handleClick}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className="relative h-fit w-fit border border-r-0 border-b-0 border-neutral-300 dark:border-neutral-700 rounded-tl-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center justify-center p-1 text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white cursor-pointer duration-200"

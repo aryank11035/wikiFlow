@@ -1,6 +1,24 @@
 
 import { memo } from 'react';
-import { BaseEdge, getBezierPath, type EdgeProps } from '@xyflow/react';
+import { BaseEdge, getBezierPath, Position, type EdgeProps } from '@xyflow/react';
+
+const END_OFFSET = 6;
+const SQUARE_SIZE = 5;
+
+function offsetPoint(x: number, y: number, position: Position, amount: number) {
+  switch (position) {
+    case Position.Top:
+      return { x, y: y - amount };
+    case Position.Bottom:
+      return { x, y: y + amount };
+    case Position.Left:
+      return { x: x - amount, y };
+    case Position.Right:
+      return { x: x + amount, y };
+    default:
+      return { x, y };
+  }
+}
 
 const CustomClickableEdge = memo(function CustomClickableEdge({ 
 
@@ -14,12 +32,15 @@ const CustomClickableEdge = memo(function CustomClickableEdge({
   markerEnd,
   selected
 }: EdgeProps) {
+  const start = offsetPoint(sourceX, sourceY, sourcePosition, END_OFFSET);
+  const end = offsetPoint(targetX, targetY, targetPosition, END_OFFSET);
+
   const [edgePath] = getBezierPath({
-    sourceX,
-    sourceY,
+    sourceX: start.x,
+    sourceY: start.y,
     sourcePosition,
-    targetX,
-    targetY,
+    targetX: end.x,
+    targetY: end.y,
     targetPosition,
   });
 
@@ -35,6 +56,9 @@ const CustomClickableEdge = memo(function CustomClickableEdge({
         stroke: '#b1b1b7',
         strokeWidth: 2,
       };
+
+  const half = SQUARE_SIZE / 2;
+  const squareFill = selected ? '#4299e1' : '#b1b1b7';
 
   return (
     <>
@@ -53,6 +77,30 @@ const CustomClickableEdge = memo(function CustomClickableEdge({
           }} 
         />
       )}
+      <g
+        style={{
+          opacity: style.opacity,
+          transition: style.transition,
+          pointerEvents: 'none',
+        }}
+      >
+        <rect
+          x={start.x - half}
+          y={start.y - half}
+          width={SQUARE_SIZE}
+          height={SQUARE_SIZE}
+          rx={1}
+          fill={squareFill}
+        />
+        <rect
+          x={end.x - half}
+          y={end.y - half}
+          width={SQUARE_SIZE}
+          height={SQUARE_SIZE}
+          rx={1}
+          fill={squareFill}
+        />
+      </g>
     </>
   );
 })

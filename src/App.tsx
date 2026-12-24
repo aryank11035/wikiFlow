@@ -10,7 +10,7 @@ import {
   useNodesState,
 } from '@xyflow/react';
 import type { Connection, Edge, Node } from '@xyflow/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MainPageNode } from './components/nodes/MainPageNode';
 import { TitlePageNode } from './components/nodes/TitlePageNode';
 import { ImagePageNode } from './components/nodes/ImgPageNode';
@@ -20,6 +20,7 @@ import { UploadNode } from './components/nodes/UploadNode';
 import { VideoNode } from './components/nodes/VideoNode';
 import { withNodeAnimation } from './components/nodes/withNodeAnimation';
 import { MenuPanel } from './components/panels/MenuPanel';
+import { NodeActionPanelContext } from './components/panels/NodeSidePanel';
 import { SearchPanel } from './components/panels/SearchPanel';
 import { SideToolsPanel } from './components/panels/SideToolsPanel';
 import { ThemePill } from './components/panels/ThemePill';
@@ -30,6 +31,7 @@ import { OffsetConnectionLine } from './components/CustomConnectionLine';
 import { calculateBestHandles } from './helpers/calculate-best-handles';
 import { useNodeAction } from './helpers/create-node';
 import { useDeleteActions } from './helpers/delete-node';
+import { playSfx } from './helpers/sfx';
 import { useCollapseNodes } from './helpers/use-collapse-nodes';
 import { useCtrlPan } from './helpers/use-ctrl-pan';
 import { useFlowInteractions } from './helpers/use-flow-interactions';
@@ -94,6 +96,8 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<
     'search' | 'video' | 'save' | 'saved' | null
   >(null);
+  const [actionPanelNodeId, setActionPanelNodeId] = useState<string | null>(null);
+  const [connectingFromNodeId, setConnectingFromNodeId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
 
   useEffect(() => {
@@ -221,12 +225,102 @@ export default function App() {
     [deleteEdge]
   );
 
+  const closeActionPanel = useCallback(() => {
+    setActionPanelNodeId(null);
+  }, []);
+
+  const clearPanelAndConnect = useCallback(() => {
+    setActionPanelNodeId(null);
+    setConnectingFromNodeId(null);
+  }, []);
+
+  const startConnect = useCallback((nodeId: string) => {
+    setActionPanelNodeId(null);
+    setConnectingFromNodeId((prev) => (prev === nodeId ? null : nodeId));
+  }, []);
+
+  useEffect(() => {
+    if (!actionPanelNodeId && !connectingFromNodeId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        clearPanelAndConnect();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [actionPanelNodeId, clearPanelAndConnect, connectingFromNodeId]);
+
+  const onNodeClick = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      if (connectingFromNodeId) {
+        event.stopPropagation();
+        if (connectingFromNodeId === node.id) {
+          setConnectingFromNodeId(null);
+          return;
+        }
+
+        const sourceNode = nodesRef.current.find((n) => n.id === connectingFromNodeId);
+        if (!sourceNode) {
+          setConnectingFromNodeId(null);
+          return;
+        }
+
+        const { sourceHandle, targetHandle } = calculateBestHandles(
+          sourceNode,
+          node
+        );
+
+        setEdges((currentEdges) => {
+          const alreadyConnected = currentEdges.some(
+            (edge) =>
+              (edge.source === sourceNode.id && edge.target === node.id) ||
+              (edge.source === node.id && edge.target === sourceNode.id)
+          );
+          if (alreadyConnected) return currentEdges;
+
+          return addEdge(
+            {
+              source: sourceNode.id,
+              sourceHandle,
+              target: node.id,
+              targetHandle,
+              type: 'customEdge',
+            },
+            currentEdges
+          );
+        });
+
+        playSfx('success');
+        setConnectingFromNodeId(null);
+        return;
+      }
+
+      if (!event.shiftKey) return;
+      if (node.type === 'videoNode') return;
+      event.stopPropagation();
+      playSfx('click');
+      setActionPanelNodeId((prev) => (prev === node.id ? null : node.id));
+    },
+    [connectingFromNodeId, setEdges]
+  );
+
+  const nodeActionPanelValue = useMemo(
+    () => ({
+      activeNodeId: actionPanelNodeId,
+      connectingFromNodeId,
+      closePanel: closeActionPanel,
+      startConnect,
+    }),
+    [actionPanelNodeId, closeActionPanel, connectingFromNodeId, startConnect]
+  );
+
   const enableShift = useCallback(() => {
     setSelectionBoxEnabled(true);
   }, []);
 
   return (
     <ThemeContext.Provider value={isDark}>
+    <NodeActionPanelContext.Provider value={nodeActionPanelValue}>
     <div ref={wrapperRef} style={{ height: '100vh', width: '100%' }}>
       <ReactFlow
         colorMode={isDark ? 'dark' : 'light'}
@@ -239,6 +333,8 @@ export default function App() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        nodesConnectable={false}
+        connectOnClick={false}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
@@ -246,6 +342,8 @@ export default function App() {
         onConnectEnd={onConnectEnd}
         onMoveStart={onMoveStart}
         onMoveEnd={onMoveEnd}
+        onNodeClick={onNodeClick}
+        onPaneClick={clearPanelAndConnect}
         onEdgeClick={onEdgeClick}
         onSelectionChange={handleSelectionChange}
         onSelectionDrag={enableShift}
@@ -295,6 +393,7 @@ export default function App() {
         </Panel>
       </ReactFlow>
     </div>
+    </NodeActionPanelContext.Provider>
     </ThemeContext.Provider>
   );
 }

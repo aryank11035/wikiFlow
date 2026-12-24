@@ -5,7 +5,7 @@ import { Minus, Plus } from 'lucide-react';
 import { CloseBar } from '../Closebar';
 import { NodeHandles } from './NodeHandles';
 import { AddNoteButton } from '../panels/AddNoteButton';
-import { AnimatedNodePanel } from '../panels/AnimatedNodePanel';
+import { NodePanelHost } from '../panels/NodePanelHost';
 import { VideoSidePanel } from '../panels/VideoSidePanel';
 import { VIDEO_SEEK_EVENT, type VideoSourceData } from '../../helpers/video-utils';
 import type { WikiFlowNodeData } from '../../types/flow';
@@ -188,96 +188,98 @@ export const VideoNode = memo(({ id, data }: { id: string; data: WikiFlowNodeDat
   const canDecrease = width > MIN_WIDTH;
   const canIncrease = width < MAX_WIDTH;
 
+  const panelsVisible = !isPlaying && !data?.isCollapsed;
+
   return (
     <div
-      className="w-fit flex flex-col items-center gap-2 relative"
+      className="w-fit relative"
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
-      <motion.div
-        initial={false}
-        animate={{ width }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        onAnimationComplete={() => updateNodeInternals(id)}
-        className="relative"
+      <NodePanelHost
+        left={
+          <VideoSidePanel
+            nodeId={id}
+            isTreeCollapsed={Boolean(data?.isTreeCollapsed)}
+            embedded
+          />
+        }
+        leftVisible={panelsVisible}
+        bottom={
+          <div className="flex items-center p-1.5 px-3 gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDecreaseSize}
+                disabled={!canDecrease}
+                aria-label="Decrease video size"
+                title="Decrease size"
+                className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
+              >
+                <Minus className="size-4" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={handleIncreaseSize}
+                disabled={!canIncrease}
+                aria-label="Increase video size"
+                title="Increase size"
+                className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
+              >
+                <Plus className="size-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="border-l border-l-neutral-300 dark:border-l-neutral-700 h-5" />
+
+            <AddNoteButton sourceNodeId={id} getCurrentTime={getCurrentTime} />
+          </div>
+        }
+        bottomVisible={panelsVisible}
+        offsets={{ left: 124, bottom: 52 }}
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 z-0 pointer-events-none shadow-xl rounded-xs"
-        />
-        <div className="relative z-20">
-          <CloseBar id={id} title={video.title} />
-          <motion.div
-            initial={false}
-            animate={{ height }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-2 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 overflow-hidden duration-200"
-          >
-            {video.kind === 'youtube' ? (
-              <iframe
-                ref={iframeRef}
-                src={youtubeEmbedUrl}
-                title={video.title}
-                onLoad={handleIframeLoad}
-                className="w-full h-full rounded-xs bg-black"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            ) : (
-              <video
-                ref={videoRef}
-                src={video.kind === 'file' ? fileUrl ?? undefined : video.url}
-                controls
-                onLoadedMetadata={handleLoadedMetadata}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
-                className="w-full h-full rounded-xs bg-black object-contain nodrag"
-              />
-            )}
-          </motion.div>
-        </div>
-        <VideoSidePanel
-          nodeId={id}
-          visible={!isPlaying && !data?.isCollapsed}
-          isTreeCollapsed={Boolean(data?.isTreeCollapsed)}
-        />
-        <NodeHandles hover={hover} />
-      </motion.div>
-
-      <AnimatedNodePanel
-        side="bottom"
-        visible={!isPlaying && !data?.isCollapsed}
-        offset={52}
-        className="relative z-10 h-fit w-fit flex items-center p-1.5 px-3 gap-3"
-      >
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleDecreaseSize}
-            disabled={!canDecrease}
-            aria-label="Decrease video size"
-            title="Decrease size"
-            className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
-          >
-            <Minus className="size-4" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            onClick={handleIncreaseSize}
-            disabled={!canIncrease}
-            aria-label="Increase video size"
-            title="Increase size"
-            className="flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white disabled:opacity-35 disabled:cursor-not-allowed duration-200 cursor-pointer"
-          >
-            <Plus className="size-4" strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <div className="border-l border-l-neutral-300 dark:border-l-neutral-700 h-5" />
-
-        <AddNoteButton sourceNodeId={id} getCurrentTime={getCurrentTime} />
-      </AnimatedNodePanel>
+        <motion.div
+          initial={false}
+          animate={{ width }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={() => updateNodeInternals(id)}
+          className="relative"
+        >
+          <div className="relative z-10">
+            <CloseBar id={id} title={video.title} />
+            <motion.div
+              initial={false}
+              animate={{ height }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full bg-neutral-100/90 dark:bg-neutral-900/90 border-b border-l border-r border-neutral-300 dark:border-neutral-700 rounded-b-xs p-2 inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 overflow-hidden duration-200"
+            >
+              {video.kind === 'youtube' ? (
+                <iframe
+                  ref={iframeRef}
+                  src={youtubeEmbedUrl}
+                  title={video.title}
+                  onLoad={handleIframeLoad}
+                  className="w-full h-full rounded-xs bg-black"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  src={video.kind === 'file' ? fileUrl ?? undefined : video.url}
+                  controls
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                  className="w-full h-full rounded-xs bg-black object-contain nodrag"
+                />
+              )}
+            </motion.div>
+          </div>
+          <NodeHandles hover={hover} />
+        </motion.div>
+      </NodePanelHost>
     </div>
   );
 });

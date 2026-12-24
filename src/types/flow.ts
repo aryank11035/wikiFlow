@@ -14,10 +14,12 @@ export interface WikiFlowNodeData extends Record<string, unknown> {
   label: string;
   data?: string;
   text?: string;
+  color?: string;
   pdf?: File;
   video?: VideoSourceData;
   timestamp?: VideoTimestamp;
   isCollapsed?: boolean;
+  isHiddenBehindParent?: boolean;
   isTreeCollapsed?: boolean;
   isExiting?: boolean;
 }

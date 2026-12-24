@@ -124,7 +124,7 @@ export const SearchPanel = ({ isOpen, onOpen, onClose }: SearchPanelProps) => {
           {searchedTitle.map(({ title, description }) => (
             <button
               type="button"
-              className="flex flex-col w-full py-2 cursor-pointer px-3 hover:bg-neutral-200/70 dark:hover:bg-white/10 rounded-xl duration-200 active:scale-98"
+              className="flex flex-col w-full py-2 cursor-pointer px-3 hover:bg-neutral-200/70 dark:hover:bg-white/10 rounded-sm duration-200 active:scale-98"
               key={title}
               onClick={() => onTitleClick(title)}
             >

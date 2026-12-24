@@ -38,6 +38,7 @@ export function playPopSfx(
   playBubbleVariant({
     pitchMultiplier: kind === 'exit' ? EXIT_PITCH_MULTIPLIER : 1,
     dedupeKey: dedupeKey ? `${kind}:${dedupeKey}` : undefined,
+    dedupeWindowMs: 1000,
     waitForUnlock: options?.waitForUnlock ?? kind === 'exit',
   });
 }

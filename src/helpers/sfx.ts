@@ -93,22 +93,57 @@ export type SfxPresetName = keyof typeof SFX_PRESETS;
 
 const DEFAULT_DEDUPE_WINDOW_MS = 150;
 const DEFAULT_COOLDOWN_MS = 35;
+const MAX_UNLOCK_WAIT_MS = 1500;
 
 let audioCtx: AudioContext | null = null;
 let lastGlobalPlayAt = 0;
 let unlockBound = false;
 const lastPlayedByKey = new Map<string, number>();
+let pendingTriggers: Array<{ requestedAt: number; run: () => void }> = [];
+
+function flushPendingTriggers() {
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  const nowMs = Date.now();
+  const queue = pendingTriggers;
+  pendingTriggers = [];
+  for (const item of queue) {
+    if (nowMs - item.requestedAt <= MAX_UNLOCK_WAIT_MS) {
+      item.run();
+    }
+  }
+}
+
+function warmUpAudioContext(ctx: AudioContext) {
+  try {
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    source.onended = () => source.disconnect();
+  } catch {
+    // Ignore warm-up errors
+  }
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
 
-  if (!audioCtx) {
+  if (!audioCtx || audioCtx.state === 'closed') {
     const AudioContextCtor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
     if (!AudioContextCtor) return null;
     audioCtx = new AudioContextCtor();
+    audioCtx.onstatechange = () => {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'running') {
+        flushPendingTriggers();
+      } else if (audioCtx.state !== 'closed') {
+        bindUnlockListeners();
+      }
+    };
   }
 
   return audioCtx;
@@ -119,31 +154,40 @@ function bindUnlockListeners() {
   unlockBound = true;
 
   const cleanup = () => {
-    window.removeEventListener('pointerdown', unlock);
-    window.removeEventListener('keydown', unlock);
-    window.removeEventListener('click', unlock);
+    unlockBound = false;
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+    window.removeEventListener('click', unlock, true);
   };
 
   const unlock = () => {
     const ctx = getAudioContext();
     if (!ctx) return;
     if (ctx.state === 'running') {
+      flushPendingTriggers();
       cleanup();
       return;
     }
+    warmUpAudioContext(ctx);
     ctx
       .resume()
       .then(() => {
         if (ctx.state === 'running') {
+          flushPendingTriggers();
           cleanup();
         }
       })
       .catch(() => {});
   };
 
-  window.addEventListener('pointerdown', unlock, { passive: true });
-  window.addEventListener('keydown', unlock, { passive: true });
-  window.addEventListener('click', unlock, { passive: true });
+  // Use capture phase so stopPropagation() in React Flow / modals can't block unlocking
+  window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+  window.addEventListener('keydown', unlock, { passive: true, capture: true });
+  window.addEventListener('click', unlock, { passive: true, capture: true });
+}
+
+if (typeof window !== 'undefined') {
+  bindUnlockListeners();
 }
 
 function scheduleTone(
@@ -152,7 +196,8 @@ function scheduleTone(
   pitchMultiplier: number,
   volume: number
 ) {
-  const startTime = ctx.currentTime + (recipe.delay ?? 0);
+  const coldStartLead = ctx.currentTime < 0.05 ? 0.015 : 0;
+  const startTime = ctx.currentTime + coldStartLead + (recipe.delay ?? 0);
   const endTime = startTime + recipe.duration;
   const startFreq = Math.max(20, recipe.startFreq * pitchMultiplier);
   const endFreq = Math.max(20, recipe.endFreq * pitchMultiplier);
@@ -235,16 +280,26 @@ export function playSfx(
     waitForUnlock = true,
   } = options;
 
-  const nowMs = Date.now();
-  if (dedupeKey) {
-    const prev = lastPlayedByKey.get(dedupeKey);
-    if (prev !== undefined && nowMs - prev < dedupeWindowMs) {
-      return;
+  const requestedAt = Date.now();
+  const canPlayNow = (nowMs: number) => {
+    if (dedupeKey) {
+      const prev = lastPlayedByKey.get(dedupeKey);
+      if (prev !== undefined && nowMs - prev < dedupeWindowMs) {
+        return false;
+      }
     }
-    lastPlayedByKey.set(dedupeKey, nowMs);
+    if (nowMs - lastGlobalPlayAt < cooldownMs) {
+      return false;
+    }
+    return true;
+  };
+
+  if (!canPlayNow(requestedAt)) {
+    return;
   }
 
-  if (nowMs - lastGlobalPlayAt < cooldownMs) {
+  // Don't create or resume AudioContext outside a user gesture for non-waiting calls
+  if (!waitForUnlock && (!audioCtx || audioCtx.state !== 'running')) {
     return;
   }
 
@@ -257,18 +312,33 @@ export function playSfx(
     : [resolved as SoundEffectRecipe];
 
   const trigger = () => {
-    lastGlobalPlayAt = Date.now();
+    if (ctx.state !== 'running') return;
+    const nowMs = Date.now();
+    if (!canPlayNow(nowMs)) return;
+
+    // Record dedupe & cooldown timestamps only when sound is actually scheduled
+    if (dedupeKey) {
+      lastPlayedByKey.set(dedupeKey, nowMs);
+    }
+    lastGlobalPlayAt = nowMs;
+
     for (const recipe of recipes) {
       scheduleTone(ctx, recipe, pitchMultiplier, volume);
     }
   };
 
-  if (ctx.state === 'suspended') {
-    if (waitForUnlock) {
-      ctx.resume().then(trigger).catch(() => {});
-    } else {
-      ctx.resume().catch(() => {});
-    }
+  if (ctx.state !== 'running') {
+    bindUnlockListeners();
+    pendingTriggers.push({ requestedAt, run: trigger });
+    warmUpAudioContext(ctx);
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running') {
+          flushPendingTriggers();
+        }
+      })
+      .catch(() => {});
     return;
   }
 

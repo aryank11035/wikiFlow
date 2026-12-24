@@ -13,11 +13,13 @@ export interface AnimationTarget {
   from: { x: number; y: number };
   to: { x: number; y: number };
   zIndex?: number;
+  hideBehindParent?: boolean;
 }
 
 export interface FlowGraph {
   nodeMap: Map<string, Node>;
   childrenByParent: Map<string, string[]>;
+  neighborsByNode: Map<string, string[]>;
   hasParent: Set<string>;
   validEdges: Edge[];
 }
@@ -102,8 +104,17 @@ export function buildFlowGraph(nodes: Node[], edges: Edge[]): FlowGraph {
   }
 
   const childrenByParent = new Map<string, string[]>();
+  const neighborsByNode = new Map<string, string[]>();
   const hasParent = new Set<string>();
   const validEdges: Edge[] = [];
+
+  const addNeighbor = (from: string, to: string) => {
+    const list = neighborsByNode.get(from) ?? [];
+    if (!list.includes(to)) {
+      list.push(to);
+      neighborsByNode.set(from, list);
+    }
+  };
 
   for (const edge of edges) {
     if (!nodeMap.has(edge.source) || !nodeMap.has(edge.target)) continue;
@@ -115,9 +126,11 @@ export function buildFlowGraph(nodes: Node[], edges: Edge[]): FlowGraph {
       list.push(edge.target);
     }
     childrenByParent.set(edge.source, list);
+    addNeighbor(edge.source, edge.target);
+    addNeighbor(edge.target, edge.source);
   }
 
-  return { nodeMap, childrenByParent, hasParent, validEdges };
+  return { nodeMap, childrenByParent, neighborsByNode, hasParent, validEdges };
 }
 
 export function computeCollapsePlan(
@@ -130,9 +143,10 @@ export function computeCollapsePlan(
   savedNodes: Map<string, SavedNodeState>;
   edgeIds: Set<string>;
 } | null {
-  const { nodeMap, childrenByParent, validEdges } = graph;
+  const { nodeMap, neighborsByNode, validEdges } = graph;
   const rootNode = nodeMap.get(rootId);
-  if (!rootNode) return null;
+  // Sticky notes cannot act as a stack root
+  if (!rootNode || rootNode.type === 'stickyNode') return null;
 
   const targets: AnimationTarget[] = [];
   const savedNodes = existingSavedNodes
@@ -164,7 +178,7 @@ export function computeCollapsePlan(
   };
 
   const queue: Array<{ id: string; depth: number }> = (
-    childrenByParent.get(rootId) ?? []
+    neighborsByNode.get(rootId) ?? []
   ).map((id) => ({ id, depth: 1 }));
 
   while (queue.length > 0) {
@@ -187,15 +201,29 @@ export function computeCollapsePlan(
     const childCenterX = childNode.position.x + childWidth / 2;
     const childCenterY = childNode.position.y + childHeight / 2;
 
-    const side = getChildSide(rootCenterX, rootCenterY, childCenterX, childCenterY);
-    groupedBySide[side].push({
-      node: childNode,
-      width: childWidth,
-      height: childHeight,
-      depth: current.depth,
-    });
+    if (childNode.type === 'stickyNode') {
+      const side = getChildSide(rootCenterX, rootCenterY, childCenterX, childCenterY);
+      groupedBySide[side].push({
+        node: childNode,
+        width: childWidth,
+        height: childHeight,
+        depth: current.depth,
+      });
+    } else {
+      // Non-sticky nodes scale down and hide completely behind the parent's center
+      targets.push({
+        id: childNode.id,
+        from: { ...childNode.position },
+        to: {
+          x: rootCenterX - childWidth / 2,
+          y: rootCenterY - childHeight / 2,
+        },
+        zIndex: Math.max(1, 30 - current.depth),
+        hideBehindParent: true,
+      });
+    }
 
-    for (const nextId of childrenByParent.get(current.id) ?? []) {
+    for (const nextId of neighborsByNode.get(current.id) ?? []) {
       if (!visited.has(nextId)) {
         queue.push({ id: nextId, depth: current.depth + 1 });
       }

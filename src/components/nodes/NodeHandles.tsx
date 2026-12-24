@@ -4,11 +4,9 @@ import { memo, type CSSProperties } from 'react';
 const handleStyle: CSSProperties = {
   width: '10px',
   height: '10px',
-  background: '#a3a3a3', // neutral-400
-  borderColor: '#737373', // neutral-500
   borderRadius: '2px',
-  zIndex: 30,
-  cursor: 'pointer',
+  opacity: 0,
+  pointerEvents: 'none',
 };
 
 const HANDLE_SIDES = [
@@ -19,21 +17,21 @@ const HANDLE_SIDES = [
 ] as const;
 
 interface NodeHandlesProps {
-  hover: boolean;
+  hover?: boolean;
   wrapSourceHandles?: boolean;
 }
 
-export const NodeHandles = memo(({ hover, wrapSourceHandles = false }: NodeHandlesProps) => {
+export const NodeHandles = memo(({ wrapSourceHandles = false }: NodeHandlesProps) => {
   const sourceHandles = HANDLE_SIDES.map(({ side, position }) => (
     <Handle
       key={`${side}-source`}
       type="source"
       position={position}
       id={`${side}-source`}
+      isConnectable={false}
       style={{
         ...handleStyle,
-        [side]: hover ? 0 : 5,
-        opacity: hover ? 1 : 0,
+        [side]: 0,
       }}
     />
   ));
@@ -46,16 +44,16 @@ export const NodeHandles = memo(({ hover, wrapSourceHandles = false }: NodeHandl
           type="target"
           position={position}
           id={`${side}-target`}
+          isConnectable={false}
           style={{
             ...handleStyle,
-            [side]: 5,
-            opacity: 0,
+            [side]: 0,
           }}
         />
       ))}
 
       {wrapSourceHandles ? (
-        <div className="absolute flex items-center justify-center w-full h-full">
+        <div className="absolute flex items-center justify-center w-full h-full pointer-events-none">
           {sourceHandles}
         </div>
       ) : (

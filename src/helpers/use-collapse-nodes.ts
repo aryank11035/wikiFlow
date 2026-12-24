@@ -69,7 +69,11 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
               position: { ...target.to },
               zIndex: target.zIndex,
               draggable: false,
-              data: { ...node.data, isCollapsed: true },
+              data: {
+                ...node.data,
+                isCollapsed: true,
+                isHiddenBehindParent: Boolean(target.hideBehindParent),
+              },
             };
           })
         );
@@ -100,7 +104,11 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
               position: { ...prev.position },
               zIndex: prev.zIndex,
               draggable: true,
-              data: { ...node.data, isCollapsed: false },
+              data: {
+                ...node.data,
+                isCollapsed: false,
+                isHiddenBehindParent: false,
+              },
             };
           })
         );
@@ -220,7 +228,11 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
               ...node,
               zIndex: target.zIndex,
               draggable: false,
-              data: { ...node.data, isCollapsed: true },
+              data: {
+                ...node.data,
+                isCollapsed: true,
+                isHiddenBehindParent: Boolean(target.hideBehindParent),
+              },
             };
           }
           return node;
@@ -280,7 +292,11 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
           return {
             ...node,
             draggable: true,
-            data: { ...node.data, isCollapsed: false },
+            data: {
+              ...node.data,
+              isCollapsed: false,
+              isHiddenBehindParent: false,
+            },
           };
         })
       );
@@ -303,17 +319,16 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
   );
 
   const toggleCollapseAll = useCallback(() => {
-    const { childrenByParent, hasParent, validEdges } = buildFlowGraph(
-      nodesRef.current,
-      edgesRef.current
-    );
+    const { nodeMap, childrenByParent, neighborsByNode, hasParent, validEdges } =
+      buildFlowGraph(nodesRef.current, edgesRef.current);
     if (validEdges.length === 0 && collapsedTreesRef.current.size === 0) return;
 
     const selectedRoots = nodesRef.current
       .filter(
         (n) =>
           n.selected &&
-          (childrenByParent.has(n.id) || collapsedTreesRef.current.has(n.id))
+          n.type !== 'stickyNode' &&
+          (neighborsByNode.has(n.id) || collapsedTreesRef.current.has(n.id))
       )
       .map((n) => n.id);
 
@@ -334,9 +349,13 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
       return;
     }
 
-    let roots = Array.from(childrenByParent.keys()).filter((id) => !hasParent.has(id));
-    if (roots.length === 0 && validEdges.length > 0) {
-      roots = [validEdges[0].source];
+    let roots = Array.from(childrenByParent.keys()).filter(
+      (id) => !hasParent.has(id) && nodeMap.get(id)?.type !== 'stickyNode'
+    );
+    if (roots.length === 0) {
+      roots = Array.from(neighborsByNode.keys())
+        .filter((id) => nodeMap.get(id)?.type !== 'stickyNode')
+        .slice(0, 1);
     }
 
     for (const rootId of roots) {

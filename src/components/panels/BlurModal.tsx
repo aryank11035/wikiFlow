@@ -38,14 +38,14 @@ export const BlurBackdrop = () => (
 );
 
 const cardVariants = {
-  hidden: { y: 250 },
+  hidden: { y: 400 },
   visible: {
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 450, damping: 32 },
+    y: 2,
+    transition: { type: 'spring' as const, stiffness: 300, damping: 32 },
   },
   exit: {
-    y: 250,
-    transition: { type: 'spring' as const, stiffness: 450, damping: 32 },
+    y: 400,
+    transition: { type: 'spring' as const, stiffness: 300, damping: 32 },
   },
 };
 
@@ -79,7 +79,7 @@ export const BlurModal = ({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end justify-center p-4 pb-6"
+          className="fixed inset-0 z-50 flex items-end justify-center "
         >
           <BlurBackdrop />
 
@@ -89,7 +89,7 @@ export const BlurModal = ({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className={`relative w-full border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/85 dark:bg-neutral-900/90 backdrop-blur-md shadow-xl p-5 ${className}`}
+            className={`relative w-full  border border-b-0 border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/85 dark:bg-neutral-900/90 backdrop-blur-md shadow-xl p-5 ${className}`}
           >
             <div className="flex items-center justify-between mb-4 shrink-0">
               <div className="flex items-center gap-2 text-neutral-800 dark:text-neutral-100">
