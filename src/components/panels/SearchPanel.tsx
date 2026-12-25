@@ -81,10 +81,10 @@ export const SearchPanel = ({ isOpen, onOpen, onClose }: SearchPanelProps) => {
       className="flex flex-col items-center"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="relative h-12 w-140 border border-t-0 border-neutral-300 dark:border-neutral-700 rounded-b-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center px-3  justify-between duration-200">
+      <div className="relative h-10 min-[1600px]:h-12 w-105 min-[1600px]:w-140 border border-t-0 border-neutral-300 dark:border-neutral-700 rounded-b-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center px-2.5 min-[1600px]:px-3 justify-between duration-200">
         <input
           ref={inputRef}
-          className="absolute inset-0 outline-none px-12 font-light bg-transparent text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500"
+          className="absolute inset-0 outline-none px-10 min-[1600px]:px-12 text-sm min-[1600px]:text-base font-light bg-transparent text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-500"
           placeholder="Search Wikipedia..."
           onFocus={() => {
             if (!isOpen) onOpen();
@@ -100,7 +100,7 @@ export const SearchPanel = ({ isOpen, onOpen, onClose }: SearchPanelProps) => {
           value={search}
         />
         <Search
-          className="size-6 text-neutral-700 dark:text-neutral-300 pointer-events-none"
+          className="size-5 min-[1600px]:size-6 text-neutral-700 dark:text-neutral-300 pointer-events-none"
           strokeWidth={1.5}
         />
         {(search || searchedTitle) && (
@@ -114,21 +114,21 @@ export const SearchPanel = ({ isOpen, onOpen, onClose }: SearchPanelProps) => {
             }}
             className="text-neutral-700 dark:text-neutral-300 cursor-pointer hover:text-black dark:hover:text-white duration-200 z-20"
           >
-            <X className="size-6" strokeWidth={1.5} />
+            <X className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
           </button>
         )}
       </div>
 
       {isOpen && searchedTitle && (
-        <div className="h-70 overflow-y-auto no-scrollbar w-140 border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/75 dark:bg-neutral-900/80 backdrop-blur-md relative flex items-center px-2 py-2 mt-3 flex-col duration-200 shadow-xl">
+        <div className="h-60 min-[1600px]:h-70 overflow-y-auto no-scrollbar w-105 min-[1600px]:w-140 border border-neutral-300 dark:border-neutral-700 rounded-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/75 dark:bg-neutral-900/80 backdrop-blur-md relative flex items-center px-2 py-2 mt-2.5 min-[1600px]:mt-3 flex-col duration-200 shadow-xl">
           {searchedTitle.map(({ title, description }) => (
             <button
               type="button"
-              className="flex flex-col w-full py-2 cursor-pointer px-3 hover:bg-neutral-200/70 dark:hover:bg-white/10 rounded-sm duration-200 active:scale-98"
+              className="flex flex-col w-full py-1.5 min-[1600px]:py-2 cursor-pointer px-2.5 min-[1600px]:px-3 hover:bg-neutral-200/70 dark:hover:bg-white/10 rounded-sm duration-200 active:scale-98"
               key={title}
               onClick={() => onTitleClick(title)}
             >
-              <h1 className="text-lg text-left w-full font-semibold text-neutral-900 dark:text-neutral-100">
+              <h1 className="text-base min-[1600px]:text-lg text-left w-full font-semibold text-neutral-900 dark:text-neutral-100">
                 {title}
               </h1>
               <p className="text-neutral-500 dark:text-neutral-400 text-xs text-left">

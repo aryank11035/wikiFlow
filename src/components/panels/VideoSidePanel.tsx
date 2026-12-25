@@ -7,7 +7,7 @@ import { playSfx } from '../../helpers/sfx';
 import { TOGGLE_TREE_COLLAPSE_EVENT } from '../../helpers/use-collapse-nodes';
 import type { WikiFlowNodeData, WikiFlowNodeType } from '../../types/flow';
 import { AnimatedNodePanel } from './AnimatedNodePanel';
-import { NodeActionPanelContext } from './NodeSidePanel';
+import { NodeActionPanelContext } from '../provider/node-action-panel-context';
 
 interface VideoSidePanelProps {
   nodeId: string;

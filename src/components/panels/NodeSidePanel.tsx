@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext } from 'react';
+import { useCallback, useContext } from 'react';
 import { useReactFlow } from '@xyflow/react';
 import {
   Copy,
@@ -13,7 +13,8 @@ import { useDeleteNode } from '../../helpers/delete-node';
 import { playSfx } from '../../helpers/sfx';
 import { TOGGLE_TREE_COLLAPSE_EVENT } from '../../helpers/use-collapse-nodes';
 import type { WikiFlowNodeData, WikiFlowNodeType } from '../../types/flow';
-import { AnimatedNodePanel } from './AnimatedNodePanel';
+import { NodeActionPanelContext } from '../provider/node-action-panel-context';
+import { ClippedNodePanel } from './ClippedNodePanel';
 
 const NOTE_WIDTH = 240;
 const NOTE_HEIGHT = 150;
@@ -22,18 +23,6 @@ const NOTE_GAP_Y = 30;
 
 const ACTION_BUTTON_CLASS =
   'w-full flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
-
-export const NodeActionPanelContext = createContext<{
-  activeNodeId: string | null;
-  connectingFromNodeId: string | null;
-  closePanel: () => void;
-  startConnect: (nodeId: string) => void;
-}>({
-  activeNodeId: null,
-  connectingFromNodeId: null,
-  closePanel: () => {},
-  startConnect: () => {},
-});
 
 interface NodeSidePanelProps {
   nodeId: string;
@@ -157,11 +146,12 @@ export const NodeSidePanel = ({
   }, [deleteNode, nodeId, onClose]);
 
   return (
-    <AnimatedNodePanel
+    <ClippedNodePanel
       side="left"
       visible={visible}
-      offset={124}
-      className="absolute right-full mr-2 top-0 z-10 h-fit w-28 flex flex-col items-stretch p-1.5 px-2 gap-1.5"
+      offset={128}
+      containerClassName="absolute right-full top-0 z-0"
+      className="h-fit w-28 flex flex-col items-stretch p-1.5 px-2 gap-1.5"
     >
       {canStack && (
         <>
@@ -233,6 +223,6 @@ export const NodeSidePanel = ({
         <Trash2 className="size-3.5 shrink-0" strokeWidth={1.5} />
         <span>Delete</span>
       </button>
-    </AnimatedNodePanel>
+    </ClippedNodePanel>
   );
 };

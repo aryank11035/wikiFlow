@@ -3,7 +3,6 @@ import { FolderOpen, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
   deleteSavedMindmap,
-  formatDefaultMindmapTitle,
   loadSavedMindmaps,
   type SavedMindmap,
 } from '../../helpers/mindmap-storage';
@@ -26,7 +25,7 @@ export const SavedMindmapsModal = ({
       onClose={onClose}
       title="Saved mindmaps"
       icon={<FolderOpen className="size-5" strokeWidth={1.5} />}
-      className="max-w-lg max-h-[80vh] flex flex-col"
+      className="w-full max-h-[80vh] flex flex-col border-l-0 border-r-0"
     >
       <SavedMindmapsModalContent onClose={onClose} />
     </BlurModal>
@@ -64,7 +63,7 @@ const SavedMindmapsModalContent = ({ onClose }: { onClose: () => void }) => {
 
   if (mindmaps.length === 0) {
     return (
-      <div className="py-12 text-center text-sm text-neutral-500 dark:text-neutral-400 border border-dashed border-neutral-300 dark:border-neutral-700 rounded-sm">
+      <div className="py-5 text-center text-sm text-neutral-500 dark:text-neutral-400 ">
         No saved mindmaps yet. Click the Save button on the menu bar to save
         your current canvas.
       </div>
@@ -72,7 +71,7 @@ const SavedMindmapsModalContent = ({ onClose }: { onClose: () => void }) => {
   }
 
   return (
-    <div className="flex flex-col gap-2 overflow-y-auto pr-1 no-scrollbar">
+    <div className="flex flex-row flex-wrap gap-2 overflow-y-auto pr-1 no-scrollbar">
       {mindmaps.map((map) => (
         <div
           key={map.id}
@@ -92,7 +91,7 @@ const SavedMindmapsModalContent = ({ onClose }: { onClose: () => void }) => {
               {map.title}
             </p>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              {formatDefaultMindmapTitle(new Date(map.savedAt))} ·{' '}
+              {/* {formatDefaultMindmapTitle(new Date(map.savedAt))} ·{' '} */}
               {map.flow.nodes.length}{' '}
               {map.flow.nodes.length === 1 ? 'node' : 'nodes'} ·{' '}
               {map.flow.edges.length}{' '}

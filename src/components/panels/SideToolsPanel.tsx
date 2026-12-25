@@ -13,7 +13,7 @@ interface SideToolsPanelProps {
 }
 
 const SIDE_BUTTON_CLASS =
-  'size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
+  'size-8 min-[1600px]:size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
 
 export const SideToolsPanel = ({
   activeModal,
@@ -61,7 +61,7 @@ export const SideToolsPanel = ({
 
   return (
     <>
-      <div className="relative h-fit w-fit border border-l-0   border-neutral-300 dark:border-neutral-700 rounded-r-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex flex-col items-center p-2 gap-2 duration-200">
+      <div className="relative h-fit w-fit border border-l-0   border-neutral-300 dark:border-neutral-700 rounded-r-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex flex-col items-center p-1 gap-1 min-[1600px]:gap-2 duration-200">
         <button
           type="button"
           aria-label="Upload PDF"
@@ -69,7 +69,7 @@ export const SideToolsPanel = ({
           className={SIDE_BUTTON_CLASS}
           onClick={openFileInput}
         >
-          <FileUp className="size-6" strokeWidth={1.5} />
+          <FileUp className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
         <button
           type="button"
@@ -78,7 +78,7 @@ export const SideToolsPanel = ({
           className={SIDE_BUTTON_CLASS}
           onClick={() => onOpenModal('video')}
         >
-          <Video className="size-6" strokeWidth={1.5} />
+          <Video className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
         <input
           type="file"
@@ -88,7 +88,7 @@ export const SideToolsPanel = ({
           onChange={loadFile}
         />
 
-        <div className="border-t border-t-neutral-300 dark:border-t-neutral-800 w-8" />
+        <div className="border-t border-t-neutral-300 dark:border-t-neutral-800 w-6 min-[1600px]:w-8" />
 
         <button
           type="button"
@@ -99,11 +99,11 @@ export const SideToolsPanel = ({
         >
           {justSaved ? (
             <Check
-              className="size-6 text-emerald-600 dark:text-emerald-400"
+              className="size-5 min-[1600px]:size-6 text-emerald-600 dark:text-emerald-400"
               strokeWidth={1.75}
             />
           ) : (
-            <Save className="size-6" strokeWidth={1.5} />
+            <Save className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
           )}
         </button>
         <button
@@ -113,7 +113,7 @@ export const SideToolsPanel = ({
           className={SIDE_BUTTON_CLASS}
           onClick={() => onOpenModal('saved')}
         >
-          <FolderOpen className="size-6" strokeWidth={1.5} />
+          <FolderOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
       </div>
 

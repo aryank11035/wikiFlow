@@ -4,8 +4,8 @@ import { StickyNote } from 'lucide-react';
 import { getNoteColor, NOTE_COLORS, type NoteColorId } from '../../helpers/note-colors';
 import { playSfx } from '../../helpers/sfx';
 import type { ShapeData } from '../../types/flow';
-import { AnimatedNodePanel } from '../panels/AnimatedNodePanel';
-import { NodeActionPanelContext } from '../panels/NodeSidePanel';
+import { ClippedNodePanel } from '../panels/ClippedNodePanel';
+import { NodeActionPanelContext } from '../provider/node-action-panel-context';
 
 interface ShapeNodeData {
   shape?: ShapeData;
@@ -129,42 +129,39 @@ export const ShapeNode = memo(
           )}
         </div>
 
-        {/* Overflow-hidden clip box strictly below the shape so the hidden panel
-            can NEVER be seen through the shape's transparent interior */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 pb-1 px-1 overflow-hidden z-10 pointer-events-none">
-          <AnimatedNodePanel
-            side="bottom"
-            visible={showColorPanel}
-            offset={48}
-            className="h-fit w-fit flex items-center gap-1.5 px-2 py-1"
-          >
-            {NOTE_COLORS.map((swatch) => {
-              const isSelected = swatch.id === activeColor.id;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  aria-label={`Set shape color to ${swatch.label}`}
-                  aria-pressed={isSelected}
-                  title={swatch.label}
-                  onClick={() => handleColorChange(swatch.id)}
-                  className={`flex items-center justify-center rounded-xs cursor-pointer transition-transform duration-150 ${
-                    isSelected
-                      ? 'scale-120'
-                      : 'opacity-85 hover:opacity-100 hover:scale-110'
-                  }`}
-                >
-                  <StickyNote
-                    className="size-3.5"
-                    fill={swatch.swatchFill}
-                    stroke={swatch.swatchStroke}
-                    strokeWidth={1.5}
-                  />
-                </button>
-              );
-            })}
-          </AnimatedNodePanel>
-        </div>
+        <ClippedNodePanel
+          side="bottom"
+          visible={showColorPanel}
+          offset={48}
+          containerClassName="absolute left-1/2 -translate-x-1/2 top-full z-10"
+          className="h-fit w-fit flex items-center gap-1.5 px-2 py-1"
+        >
+          {NOTE_COLORS.map((swatch) => {
+            const isSelected = swatch.id === activeColor.id;
+            return (
+              <button
+                key={swatch.id}
+                type="button"
+                aria-label={`Set shape color to ${swatch.label}`}
+                aria-pressed={isSelected}
+                title={swatch.label}
+                onClick={() => handleColorChange(swatch.id)}
+                className={`flex items-center justify-center rounded-xs cursor-pointer transition-transform duration-150 ${
+                  isSelected
+                    ? 'scale-120'
+                    : 'opacity-85 hover:opacity-100 hover:scale-110'
+                }`}
+              >
+                <StickyNote
+                  className="size-3.5"
+                  fill={swatch.swatchFill}
+                  stroke={swatch.swatchStroke}
+                  strokeWidth={1.5}
+                />
+              </button>
+            );
+          })}
+        </ClippedNodePanel>
       </div>
     );
   }

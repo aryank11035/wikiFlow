@@ -14,7 +14,7 @@ export const ImagePageNode = memo(
 
     return (
       <div
-        className="relative border border-neutral-100/10 rounded-sm shadow-xl"
+        className="relative bg-transparent"
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >

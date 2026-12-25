@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { memo, useContext, useEffect, useRef, type ComponentType } from 'react';
 import { NODE_EXIT_DURATION_MS } from '../../helpers/delete-node';
 import { playPopSfx } from '../../helpers/pop-sfx';
-import { NodeActionPanelContext, NodeSidePanel } from '../panels/NodeSidePanel';
+import { NodeSidePanel } from '../panels/NodeSidePanel';
+import { NodeActionPanelContext } from '../provider/node-action-panel-context';
 
 const ENTER_TRANSITION = {
   duration: 0.28,

@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNodeAction } from '../../helpers/create-node';
 import { playSfx } from '../../helpers/sfx';
 import type { ShapeKind } from '../../types/flow';
-import { AnimatedNodePanel } from './AnimatedNodePanel';
+import { ClippedNodePanel } from './ClippedNodePanel';
 
 interface MenuPanelProps {
   handleMainPage: () => void;
@@ -23,10 +23,10 @@ interface MenuPanelProps {
 }
 
 const TOOLBAR_PANEL_CLASS =
-  'relative h-fit w-fit border border-b-0 border-neutral-300 dark:border-neutral-700 rounded-t-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center p-1 px-2 gap-4 duration-200';
+  'relative h-fit w-fit border border-b-0 border-neutral-300 dark:border-neutral-700 rounded-t-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex items-center p-1 px-1.5 min-[1600px]:px-2 gap-2 min-[1600px]:gap-4 duration-200';
 
 const TOOLBAR_BUTTON_CLASS =
-  'size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
+  'size-8 min-[1600px]:size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer';
 
 const SHAPE_OPTIONS: ReadonlyArray<{
   kind: ShapeKind;
@@ -90,37 +90,39 @@ export const MenuPanel = ({
       animate={{ y: isAnyModalOpen ? 80 : 0 }}
       transition={{ type: 'spring', stiffness: 450, damping: 32 }}
     >
-      {/* Centered above the main toolbar; clipped at bottom-full so it never bleeds through */}
-      <div className="absolute bottom-full right-0  pb-2 pt-1 px-1 overflow-hidden z-0 pointer-events-none ">
-        <AnimatedNodePanel
-          side="top"
-          visible={isShapesOpen && !isAnyModalOpen}
-          offset={80}
-          duration={0.4}
-          className="h-fit w-fit flex items-center p-1  gap-1 "
-        >
-          {SHAPE_OPTIONS.map(({ kind, label, icon: Icon }) => (
-            <button
-              key={kind}
-              type="button"
-              aria-label={label}
-              title={label}
-              onClick={() => {
-                playSfx('click');
-                setIsShapesOpen(false);
-                onSelectShape(kind);
-              }}
-              className="size-8 flex items-center justify-center rounded-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 duration-150 cursor-pointer"
-            >
-              <Icon className="size-5" strokeWidth={1.5} />
-            </button>
-          ))}
-        </AnimatedNodePanel>
-      </div>
+      <ClippedNodePanel
+        side="top"
+        visible={isShapesOpen && !isAnyModalOpen}
+        offset={80}
+        duration={0.4}
+        containerClassName="absolute bottom-full right-0 z-0"
+        className="h-fit w-fit flex items-center p-1 gap-1"
+      >
+        {SHAPE_OPTIONS.map(({ kind, label, icon: Icon }) => (
+          <button
+            key={kind}
+            type="button"
+            aria-label={label}
+            title={label}
+            onClick={() => {
+              playSfx('click');
+              setIsShapesOpen(false);
+              onSelectShape(kind);
+            }}
+            className="size-7 min-[1600px]:size-8 flex items-center justify-center rounded-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 duration-150 cursor-pointer"
+          >
+            <Icon className="size-4 min-[1600px]:size-5" strokeWidth={1.5} />
+          </button>
+        ))}
+      </ClippedNodePanel>
 
       <div className={`${TOOLBAR_PANEL_CLASS} z-10`}>
-        <div className="size-10 flex items-center justify-center">
-          <img src="/Logo.svg" alt="logo" className="size-6 opacity-80 dark:invert" />
+        <div className="size-8 min-[1600px]:size-10 flex items-center justify-center">
+          <img
+            src="/Logo.svg"
+            alt="logo"
+            className="size-5 min-[1600px]:size-6 opacity-80 dark:invert"
+          />
         </div>
         <button
           type="button"
@@ -129,9 +131,9 @@ export const MenuPanel = ({
           className={TOOLBAR_BUTTON_CLASS}
           onClick={handleMainPage}
         >
-          <BookOpen className="size-6" strokeWidth={1.5} />
+          <BookOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
-        <div className="border-l border-l-neutral-300 dark:border-l-neutral-800 size-1 h-9" />
+        <div className="border-l border-l-neutral-300 dark:border-l-neutral-800 size-1 h-7 min-[1600px]:h-9" />
         <button
           type="button"
           aria-label="Search Wikipedia"
@@ -139,7 +141,7 @@ export const MenuPanel = ({
           className={TOOLBAR_BUTTON_CLASS}
           onClick={onOpenSearch}
         >
-          <Search className="size-6" strokeWidth={1.5} />
+          <Search className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
         <button
           type="button"
@@ -148,7 +150,7 @@ export const MenuPanel = ({
           className={TOOLBAR_BUTTON_CLASS}
           onClick={createNoteNode}
         >
-          <StickyNote className="size-6" strokeWidth={1.5} />
+          <StickyNote className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
         <button
           type="button"
@@ -160,7 +162,7 @@ export const MenuPanel = ({
           }}
           className={TOOLBAR_BUTTON_CLASS}
         >
-          <Shapes className="size-6" strokeWidth={1.5} />
+          <Shapes className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
         </button>
       </div>
     </motion.div>

@@ -1,5 +1,5 @@
 import { useReactFlow, type ReactFlowJsonObject } from '@xyflow/react';
-import { Save } from 'lucide-react';
+import { Save, SaveIcon } from 'lucide-react';
 import { useState } from 'react';
 import {
   formatDefaultMindmapTitle,
@@ -25,6 +25,7 @@ export const SaveMindmapModal = ({
       onClose={onClose}
       title="Save mindmap"
       icon={<Save className="size-5" strokeWidth={1.5} />}
+      className="w-full max-w-md"
     >
       <SaveMindmapModalContent onClose={onClose} onSaved={onSaved} />
     </BlurModal>
@@ -72,7 +73,7 @@ const SaveMindmapModalContent = ({
         {snapshot.edges.length === 1 ? 'connection' : 'connections'}
       </p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex  gap-1.5">
         <input
           type="text"
           value={title}
@@ -98,22 +99,14 @@ const SaveMindmapModalContent = ({
         {error && (
           <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
         )}
-
-        <div className="flex justify-end gap-2 mt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-3 py-1.5 text-sm text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white border border-neutral-300 dark:border-neutral-700 rounded-sm duration-200 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-1.5 text-sm font-medium text-white bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 hover:bg-black dark:hover:bg-white rounded-sm duration-200 cursor-pointer"
-          >
-            Save
-          </button>
-        </div>
+  
+        <button
+          type="submit"
+          className="px-4 py-1.5 text-sm font-medium text-white bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 hover:bg-black dark:hover:bg-white rounded-sm duration-200 cursor-pointer"
+        >
+          <SaveIcon className="size-5" strokeWidth={1.75}/>
+        </button>
+      
       </form>
     </>
   );

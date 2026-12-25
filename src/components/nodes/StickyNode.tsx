@@ -2,7 +2,7 @@ import { NodeResizeControl, useReactFlow } from '@xyflow/react';
 import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Play, StickyNote, X } from 'lucide-react';
 import { AnimatedNodePanel } from '../panels/AnimatedNodePanel';
-import { NodeActionPanelContext } from '../panels/NodeSidePanel';
+import { NodeActionPanelContext } from '../provider/node-action-panel-context';
 import { NodeHandles } from './NodeHandles';
 import { useDeleteNode } from '../../helpers/delete-node';
 import { fitFontSizeToContainer } from '../../helpers/fit-font-size';

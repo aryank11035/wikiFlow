@@ -58,37 +58,33 @@ export const ShapeDrawOverlay = ({
   const { screenToFlowPosition } = useReactFlow();
   const [rect, setRect] = useState<DrawRect | null>(null);
   const startRef = useRef<Point | null>(null);
-  const activeShapeRef = useRef<ShapeKind | null>(activeShape);
-  activeShapeRef.current = activeShape;
 
   useEffect(() => {
     if (!activeShape) {
-      setRect(null);
       startRef.current = null;
       return;
     }
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (!startRef.current || !activeShapeRef.current) return;
+      if (!startRef.current) return;
       setRect(
         computeRect(
           startRef.current,
           { x: e.clientX, y: e.clientY },
-          activeShapeRef.current
+          activeShape
         )
       );
     };
 
     const handleMouseUp = (e: MouseEvent) => {
-      if (!startRef.current || !activeShapeRef.current) return;
+      if (!startRef.current) return;
       const start = startRef.current;
-      const kind = activeShapeRef.current;
       startRef.current = null;
 
       const finalRect = computeRect(
         start,
         { x: e.clientX, y: e.clientY },
-        kind
+        activeShape
       );
       setRect(null);
 
@@ -103,14 +99,14 @@ export const ShapeDrawOverlay = ({
         y: finalRect.y + finalRect.height,
       });
 
-      const label = kind.charAt(0).toUpperCase() + kind.slice(1);
+      const label = activeShape.charAt(0).toUpperCase() + activeShape.slice(1);
       onComplete({
         position: topLeft,
         size: {
           width: Math.max(MIN_SHAPE_SIZE, Math.round(bottomRight.x - topLeft.x)),
           height: Math.max(MIN_SHAPE_SIZE, Math.round(bottomRight.y - topLeft.y)),
         },
-        shape: { kind, name: label },
+        shape: { kind: activeShape, name: label },
       });
     };
 

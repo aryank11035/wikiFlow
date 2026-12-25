@@ -5,25 +5,25 @@ export const ZoomPanel = () => {
   const { zoomIn, zoomOut } = useReactFlow();
 
   return (
-    <div className="relative h-fit w-fit border border-r-0 border-t-0 border-neutral-300 dark:border-neutral-700 rounded-bl-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex flex-col items-center p-1 gap-2 duration-200">
+    <div className="relative h-fit w-fit border border-r-0 border-t-0 border-neutral-300 dark:border-neutral-700 rounded-bl-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex flex-col items-center p-1 gap-1 min-[1600px]:gap-2 duration-200">
       <button
         type="button"
         aria-label="Zoom in"
         title="Zoom in"
         onClick={() => zoomIn({ duration: 200 })}
-        className="size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
+        className="size-8 min-[1600px]:size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
       >
-        <ZoomIn className="size-6" strokeWidth={1.5} />
+        <ZoomIn className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
       </button>
-      <div className="border-t border-t-neutral-300 dark:border-t-neutral-800 w-8" />
+      <div className="border-t border-t-neutral-300 dark:border-t-neutral-800 w-6 min-[1600px]:w-8" />
       <button
         type="button"
         aria-label="Zoom out"
         title="Zoom out"
         onClick={() => zoomOut({ duration: 200 })}
-        className="size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
+        className="size-8 min-[1600px]:size-10 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white duration-200 cursor-pointer"
       >
-        <ZoomOut className="size-6" strokeWidth={1.5} />
+        <ZoomOut className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
       </button>
     </div>
   );

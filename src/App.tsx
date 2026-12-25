@@ -21,7 +21,7 @@ import { VideoNode } from './components/nodes/VideoNode';
 import { ShapeNode } from './components/nodes/ShapeNode';
 import { withNodeAnimation } from './components/nodes/withNodeAnimation';
 import { MenuPanel } from './components/panels/MenuPanel';
-import { NodeActionPanelContext } from './components/panels/NodeSidePanel';
+import { NodeActionPanelContext } from './components/provider/node-action-panel-context';
 import { SearchPanel } from './components/panels/SearchPanel';
 import { ShapeDrawOverlay } from './components/panels/ShapeDrawOverlay';
 import { SideToolsPanel } from './components/panels/SideToolsPanel';
