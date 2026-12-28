@@ -74,6 +74,7 @@ const CustomClickableEdge = memo(function CustomClickableEdge({
             strokeWidth: 2,
             strokeOpacity: 0.5,
             strokeDasharray: '5, 5',
+            opacity: style.opacity,
           }} 
         />
       )}

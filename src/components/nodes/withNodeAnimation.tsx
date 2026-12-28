@@ -1,6 +1,6 @@
 import { useUpdateNodeInternals } from '@xyflow/react';
 import { motion } from 'framer-motion';
-import { memo, useContext, useEffect, useRef, type ComponentType } from 'react';
+import { memo, useContext, useEffect, useRef, useState, type ComponentType } from 'react';
 import { NODE_EXIT_DURATION_MS } from '../../helpers/delete-node';
 import { playPopSfx } from '../../helpers/pop-sfx';
 import { NodeSidePanel } from '../panels/NodeSidePanel';
@@ -18,6 +18,11 @@ const EXIT_TRANSITION = {
 
 const HIDE_BEHIND_TRANSITION = {
   duration: 0.9,
+  ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+};
+
+const UNSTACK_TRANSITION = {
+  duration: 1.1,
   ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
 };
 
@@ -39,6 +44,15 @@ export function withNodeAnimation<P extends object>(
     const { id, type, data } = props;
     const isExiting = Boolean(data?.isExiting);
     const isHiddenBehindParent = Boolean(data?.isHiddenBehindParent);
+    const [prevHiddenBehindParent, setPrevHiddenBehindParent] =
+      useState(isHiddenBehindParent);
+    const [isUnstacking, setIsUnstacking] = useState(false);
+
+    if (prevHiddenBehindParent !== isHiddenBehindParent) {
+      setPrevHiddenBehindParent(isHiddenBehindParent);
+      setIsUnstacking(prevHiddenBehindParent && !isHiddenBehindParent);
+    }
+
     const updateNodeInternals = useUpdateNodeInternals();
     const hasEnteredRef = useRef(false);
     const { activeNodeId, connectingFromNodeId, closePanel } = useContext(
@@ -79,13 +93,18 @@ export function withNodeAnimation<P extends object>(
             ? EXIT_TRANSITION
             : isHiddenBehindParent
               ? HIDE_BEHIND_TRANSITION
-              : ENTER_TRANSITION
+              : isUnstacking
+                ? UNSTACK_TRANSITION
+                : ENTER_TRANSITION
         }
         style={{
           transformOrigin: 'center center',
           pointerEvents: isExiting || isHiddenBehindParent ? 'none' : undefined,
         }}
         onAnimationComplete={() => {
+          if (isUnstacking) {
+            setIsUnstacking(false);
+          }
           if (!isExiting && !isHiddenBehindParent && !hasEnteredRef.current) {
             hasEnteredRef.current = true;
             updateNodeInternals(id);

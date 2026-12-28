@@ -212,6 +212,17 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
       };
       collapsedTreesRef.current.set(rootId, entry);
 
+      // Hide connected edges immediately as the stack animation begins
+      if (plan.edgeIds.size > 0) {
+        setEdges((edges) =>
+          edges.map((edge) =>
+            plan.edgeIds.has(edge.id)
+              ? { ...edge, style: { ...edge.style, opacity: 0 } }
+              : edge
+          )
+        );
+      }
+
       // Layer parent above children and mark collapsed state before sliding underneath
       setNodes((nodes) =>
         nodes.map((node) => {
@@ -241,7 +252,7 @@ export function useCollapseNodes<TNode extends Node = Node, TEdge extends Edge =
 
       runTreeAnimation(rootId, entry, targetMap);
     },
-    [edgesRef, nodesRef, runTreeAnimation, setNodes]
+    [edgesRef, nodesRef, runTreeAnimation, setEdges, setNodes]
   );
 
   const expandTree = useCallback(
