@@ -1,3 +1,58 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes wikiflow-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--tooltip-x, 0px), var(--tooltip-y, 4px)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes wikiflow-tooltip-out {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--tooltip-x, 0px), var(--tooltip-y, 4px)) scale(0.96);
+  }
+}
+
+.wikiflow-tooltip[data-side="top"] {
+  --tooltip-x: 0px;
+  --tooltip-y: 4px;
+}
+
+.wikiflow-tooltip[data-side="bottom"] {
+  --tooltip-x: 0px;
+  --tooltip-y: -4px;
+}
+
+.wikiflow-tooltip[data-side="left"] {
+  --tooltip-x: 4px;
+  --tooltip-y: 0px;
+}
+
+.wikiflow-tooltip[data-side="right"] {
+  --tooltip-x: -4px;
+  --tooltip-y: 0px;
+}
+
+.wikiflow-tooltip[data-state="delayed-open"],
+.wikiflow-tooltip[data-state="instant-open"] {
+  animation: wikiflow-tooltip-in 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wikiflow-tooltip[data-state="closed"] {
+  animation: wikiflow-tooltip-out 110ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+

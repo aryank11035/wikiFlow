@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
+  createWikiErrorHtml,
   fetchWikipediaHtml,
   formatWikipediaHtml,
 } from '../api/_lib/wiki-proxy.js';
@@ -44,7 +45,10 @@ app.get('/mainpage', async (req, res) => {
     res.send(styledHtml);
   } catch (error) {
     console.error('Error fetching main page:', error);
-    res.status(500).send('<html><body><h1>Error loading page</h1></body></html>');
+    res
+      .status(500)
+      .setHeader('Content-type', 'text/html; charset=utf-8')
+      .send(createWikiErrorHtml({ clientOrigin: CLIENT_ORIGIN }));
   }
 });
 
@@ -54,7 +58,8 @@ app.get('/title', async (req, res) => {
   if (!title || typeof title !== 'string') {
     return res
       .status(400)
-      .send('<html><body><h1>No title provided</h1></body></html>');
+      .setHeader('Content-type', 'text/html; charset=utf-8')
+      .send(createWikiErrorHtml({ clientOrigin: CLIENT_ORIGIN }));
   }
 
   try {
@@ -70,7 +75,10 @@ app.get('/title', async (req, res) => {
     res.send(styledHtml);
   } catch (error) {
     console.error('Error fetching Wikipedia page:', error);
-    res.status(500).send('<html><body><h1>Error loading page</h1></body></html>');
+    res
+      .status(500)
+      .setHeader('Content-type', 'text/html; charset=utf-8')
+      .send(createWikiErrorHtml({ clientOrigin: CLIENT_ORIGIN }));
   }
 });
 

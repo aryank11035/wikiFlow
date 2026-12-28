@@ -14,6 +14,7 @@ import { useNodeAction } from '../../helpers/create-node';
 import { playSfx } from '../../helpers/sfx';
 import type { ShapeKind } from '../../types/flow';
 import { ClippedNodePanel } from './ClippedNodePanel';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface MenuPanelProps {
   handleMainPage: () => void;
@@ -99,20 +100,23 @@ export const MenuPanel = ({
         className="h-fit w-fit flex items-center p-1 gap-1"
       >
         {SHAPE_OPTIONS.map(({ kind, label, icon: Icon }) => (
-          <button
-            key={kind}
-            type="button"
-            aria-label={label}
-            title={label}
-            onClick={() => {
-              playSfx('click');
-              setIsShapesOpen(false);
-              onSelectShape(kind);
-            }}
-            className="size-7 min-[1600px]:size-8 flex items-center justify-center rounded-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 duration-150 cursor-pointer"
-          >
-            <Icon className="size-4 min-[1600px]:size-5" strokeWidth={1.5} />
-          </button>
+          <Tooltip key={kind}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={label}
+                onClick={() => {
+                  playSfx('click');
+                  setIsShapesOpen(false);
+                  onSelectShape(kind);
+                }}
+                className="size-7 min-[1600px]:size-8 flex items-center justify-center rounded-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 duration-150 cursor-pointer"
+              >
+                <Icon className="size-4 min-[1600px]:size-5" strokeWidth={1.5} />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top">{label}</TooltipContent>
+          </Tooltip>
         ))}
       </ClippedNodePanel>
 
@@ -124,46 +128,62 @@ export const MenuPanel = ({
             className="size-5 min-[1600px]:size-6 opacity-80 dark:invert"
           />
         </div>
-        <button
-          type="button"
-          aria-label="Open Wikipedia Main Page"
-          title="Open Wikipedia Main Page"
-          className={TOOLBAR_BUTTON_CLASS}
-          onClick={handleMainPage}
-        >
-          <BookOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Open Wikipedia Main Page"
+              className={TOOLBAR_BUTTON_CLASS}
+              onClick={handleMainPage}
+            >
+              <BookOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top">Open Wikipedia Main Page</TooltipContent>
+        </Tooltip>
         <div className="border-l border-l-neutral-300 dark:border-l-neutral-800 size-1 h-7 min-[1600px]:h-9" />
-        <button
-          type="button"
-          aria-label="Search Wikipedia"
-          title="Search Wikipedia"
-          className={TOOLBAR_BUTTON_CLASS}
-          onClick={onOpenSearch}
-        >
-          <Search className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          aria-label="Add sticky note"
-          title="Add sticky note"
-          className={TOOLBAR_BUTTON_CLASS}
-          onClick={createNoteNode}
-        >
-          <StickyNote className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          aria-label="Create shape"
-          title="Create shape"
-          onClick={() => {
-            playSfx('click');
-            setIsShapesOpen((prev) => !prev);
-          }}
-          className={TOOLBAR_BUTTON_CLASS}
-        >
-          <Shapes className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Search Wikipedia"
+              className={TOOLBAR_BUTTON_CLASS}
+              onClick={onOpenSearch}
+            >
+              <Search className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top">Search Wikipedia</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Add sticky note"
+              className={TOOLBAR_BUTTON_CLASS}
+              onClick={createNoteNode}
+            >
+              <StickyNote className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top">Add sticky note</TooltipContent>
+        </Tooltip>
+        <Tooltip open={isShapesOpen ? false : undefined}>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Create shape"
+              onClick={() => {
+                playSfx('click');
+                setIsShapesOpen((prev) => !prev);
+              }}
+              className={TOOLBAR_BUTTON_CLASS}
+            >
+              <Shapes className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top">Create shape</TooltipContent>
+        </Tooltip>
       </div>
     </motion.div>
   );

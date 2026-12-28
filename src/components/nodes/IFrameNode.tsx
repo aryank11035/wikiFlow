@@ -28,6 +28,7 @@ export const IFrameNode = ({
   );
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [retryCount, setRetryCount] = useState(0);
+  const hasErrorRef = useRef(false);
 
   const separator = linkpage.includes('?') ? '&' : '?';
   const src = `${API_BASE_URL}/${linkpage}${separator}nodeId=${encodeURIComponent(
@@ -41,6 +42,20 @@ export const IFrameNode = ({
     );
   }, [isDark]);
 
+  // Listen for error notifications sent by the proxy (works cross-origin too)
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type === 'WIKIFLOW_ERROR') {
+        hasErrorRef.current = true;
+        setStatus('error');
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
   // Fall back to error state if the proxy hangs or never responds
   useEffect(() => {
     if (status !== 'loading') return;
@@ -53,11 +68,17 @@ export const IFrameNode = ({
   }, [status, retryCount]);
 
   const handleLoad = useCallback(() => {
+    if (hasErrorRef.current) {
+      setStatus('error');
+      return;
+    }
+
     try {
       const doc = iframeRef.current?.contentDocument;
       if (doc) {
         const text = doc.body?.innerText?.trim() ?? '';
         if (!text || text === 'Error loading page') {
+          hasErrorRef.current = true;
           setStatus('error');
           return;
         }
@@ -74,10 +95,12 @@ export const IFrameNode = ({
   }, [isDark]);
 
   const handleError = useCallback(() => {
+    hasErrorRef.current = true;
     setStatus('error');
   }, []);
 
   const handleRetry = useCallback(() => {
+    hasErrorRef.current = false;
     setStatus('loading');
     setRetryCount((prev) => prev + 1);
   }, []);

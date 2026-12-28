@@ -215,14 +215,19 @@ export function formatWikipediaHtml(
   return styledHtml;
 }
 
+export function createWikiErrorHtml({ clientOrigin = '*' } = {}) {
+  const safeOrigin = JSON.stringify(clientOrigin);
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style></head><body><script>if(window.parent&&window.parent!==window){window.parent.postMessage({type:'WIKIFLOW_ERROR'},${safeOrigin});}</script></body></html>`;
+}
+
 export async function handleWikiPageRequest(
   request,
   pageTitle,
   { includeHeadingScript = false } = {}
 ) {
+  const { serverOrigin, clientOrigin } = resolveOrigins(request);
   try {
     const html = await fetchWikipediaHtml(pageTitle);
-    const { serverOrigin, clientOrigin } = resolveOrigins(request);
     const { searchParams } = new URL(request.url);
     const theme = searchParams.get('theme') === 'dark' ? 'dark' : 'light';
     const styledHtml = formatWikipediaHtml(html, {
@@ -241,12 +246,9 @@ export async function handleWikiPageRequest(
     });
   } catch (error) {
     console.error(`Error fetching Wikipedia page "${pageTitle}":`, error);
-    return new Response(
-      '<html><body><h1>Error loading page</h1></body></html>',
-      {
-        status: 500,
-        headers: { 'Content-Type': 'text/html; charset=utf-8' },
-      }
-    );
+    return new Response(createWikiErrorHtml({ clientOrigin }), {
+      status: 500,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    });
   }
 }

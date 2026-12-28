@@ -5,6 +5,7 @@ import type { VideoSourceData } from '../../helpers/video-utils';
 import { SavedMindmapsModal } from './SavedMindmapsModal';
 import { SaveMindmapModal } from './SaveMindmapModal';
 import { VideoModal } from './VideoModal';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface SideToolsPanelProps {
   activeModal: 'video' | 'save' | 'saved' | null;
@@ -62,24 +63,32 @@ export const SideToolsPanel = ({
   return (
     <>
       <div className="relative h-fit w-fit border border-l-0   border-neutral-300 dark:border-neutral-700 rounded-r-sm inset-shadow-sm inset-shadow-neutral-300/80 dark:inset-shadow-neutral-950/60 bg-white/65 dark:bg-neutral-900/65 backdrop-blur-md flex flex-col items-center p-1 gap-1 min-[1600px]:gap-2 duration-200">
-        <button
-          type="button"
-          aria-label="Upload PDF"
-          title="Upload PDF"
-          className={SIDE_BUTTON_CLASS}
-          onClick={openFileInput}
-        >
-          <FileUp className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          aria-label="Add video"
-          title="Add video"
-          className={SIDE_BUTTON_CLASS}
-          onClick={() => onOpenModal('video')}
-        >
-          <Video className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Upload PDF"
+              className={SIDE_BUTTON_CLASS}
+              onClick={openFileInput}
+            >
+              <FileUp className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">Upload PDF</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Add video"
+              className={SIDE_BUTTON_CLASS}
+              onClick={() => onOpenModal('video')}
+            >
+              <Video className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">Add video</TooltipContent>
+        </Tooltip>
         <input
           type="file"
           id="fileInput"
@@ -90,31 +99,39 @@ export const SideToolsPanel = ({
 
         <div className="border-t border-t-neutral-300 dark:border-t-neutral-800 w-6 min-[1600px]:w-8" />
 
-        <button
-          type="button"
-          aria-label="Save mindmap"
-          title="Save mindmap"
-          className={SIDE_BUTTON_CLASS}
-          onClick={() => onOpenModal('save')}
-        >
-          {justSaved ? (
-            <Check
-              className="size-5 min-[1600px]:size-6 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={1.75}
-            />
-          ) : (
-            <Save className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Open saved mindmaps"
-          title="Open saved mindmaps"
-          className={SIDE_BUTTON_CLASS}
-          onClick={() => onOpenModal('saved')}
-        >
-          <FolderOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Save mindmap"
+              className={SIDE_BUTTON_CLASS}
+              onClick={() => onOpenModal('save')}
+            >
+              {justSaved ? (
+                <Check
+                  className="size-5 min-[1600px]:size-6 text-emerald-600 dark:text-emerald-400"
+                  strokeWidth={1.75}
+                />
+              ) : (
+                <Save className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">Save mindmap</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Open saved mindmaps"
+              className={SIDE_BUTTON_CLASS}
+              onClick={() => onOpenModal('saved')}
+            >
+              <FolderOpen className="size-5 min-[1600px]:size-6" strokeWidth={1.5} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">Open saved mindmaps</TooltipContent>
+        </Tooltip>
       </div>
 
       <VideoModal
