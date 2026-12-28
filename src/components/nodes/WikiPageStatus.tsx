@@ -1,7 +1,4 @@
 import { motion } from 'framer-motion';
-import { RotateCw } from 'lucide-react';
-import { playSfx } from '../../helpers/sfx';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface WikiPageLoaderProps {
   title?: string;
@@ -35,7 +32,7 @@ interface WikiPageErrorProps {
   onRetry: () => void;
 }
 
-export const WikiPageError = ({ title, onRetry }: WikiPageErrorProps) => {
+export const WikiPageError = ({ title }: WikiPageErrorProps) => {
   return (
     <div
       role="alert"
